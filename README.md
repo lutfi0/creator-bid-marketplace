@@ -388,3 +388,7 @@ The figures below are chosen starting points, not facts about the market.
 | EUR to USD | 1.08, fixed | For display only |
 
 Sources: [Later, influencer pricing benchmarks 2026](https://later.com/blog/influencer-pricing-benchmarks-the-complete-2026-guide/) · [JoinBrands, influencer marketing pricing 2026](https://joinbrands.com/blog/influencer-marketing-pricing/) · [Modash, influencer marketing CPM](https://www.modash.io/blog/influencer-pricing) · [The Influencer Marketing Factory, TikTok and Instagram engagement rates 2026](https://theinfluencermarketingfactory.com/tiktok-instagram) · [Influencer Marketing Hub, how to calculate influencer costs](https://influencermarketinghub.com/how-to-calculate-influencer-costs/) · [Budget-feasible mechanisms](https://en.wikipedia.org/wiki/Budget-feasible_mechanism)
+
+## License
+
+Copyright (c) 2026 lutfi0. All rights reserved. This is not open source: you may read the code, and run and try it on your own computer to evaluate it. Any other use, copying or distribution needs written permission. See [LICENSE](LICENSE).

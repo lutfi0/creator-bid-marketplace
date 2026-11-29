@@ -1,6 +1,7 @@
 {
   "name": "creator-bid-marketplace",
   "private": true,
+  "license": "UNLICENSED",
   "version": "0.1.0",
   "description": "Two-sided creator marketplace: campaigns, matching, bidding and scheduled closing",
   "type": "module",
