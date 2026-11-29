@@ -1,0 +1,171 @@
+<a class="skip" href="#main" (click)="skip($event)">Skip to content</a>
+
+<div class="frame">
+  <aside class="sidebar">
+    <a class="brand" [routerLink]="base().concat('home')" aria-label="BidBrief, home"><ui-logo /></a>
+
+    <nav aria-label="Main">
+      @for (item of nav(); track item.path) {
+        <a
+          [routerLink]="base().concat(item.path)"
+          routerLinkActive="active"
+          [attr.aria-label]="item.path === 'offers' && waiting() > 0 ? item.label + ', ' + waiting() + ' waiting for you' : item.label"
+        >
+          @if (item.path === 'brio') {
+            <ui-brio class="nav-brio" [size]="22" />
+          } @else {
+            <ui-icon [name]="item.icon" />
+          }
+          <span class="text">{{ item.label }}</span>
+          @if (item.path === 'offers' && waiting() > 0) {
+            <span class="badge num" [attr.aria-label]="waiting() + ' waiting for you'">{{ waiting() }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="side-card">
+      <ui-watermark [size]="64" />
+      <p class="eyebrow">Demo marketplace</p>
+      <p class="small">Every brand, creator and figure here is invented. Payments are simulated.</p>
+    </div>
+  </aside>
+
+  <div class="column">
+    <header class="top">
+      <a class="brand mobile" [routerLink]="base().concat('home')" aria-label="BidBrief, home"><ui-logo [wordmark]="false" [size]="20" /></a>
+
+      <app-search [role]="role()" [accountId]="accountId()" />
+
+      <div class="actions">
+        <div class="menu-host" (focusout)="leftMenu($event)" (keydown)="arrows($event)">
+          <button type="button" class="icon-button" aria-haspopup="true" [attr.aria-expanded]="open() === 'alerts'" (click)="toggle('alerts')">
+            <ui-icon name="bell" />
+            <span class="visually-hidden">Notifications{{ unread() > 0 ? ', ' + unread() + ' new' : '' }}</span>
+            @if (unread() > 0) {
+              <span class="dot" aria-hidden="true"></span>
+            }
+          </button>
+
+          @if (open() === 'alerts') {
+            <div class="menu card alerts" role="dialog" aria-label="Notifications">
+              <p class="menu-title">
+                Notifications
+                @if (unread() > 0) {
+                  <span class="chip chip-good num">{{ unread() }} new</span>
+                }
+              </p>
+              <div class="alert-list">
+                @for (item of activity(); track item.key) {
+                  <a class="alert" [class.fresh]="isNew(item.at)" [routerLink]="item.link" (click)="open.set(null)">
+                    <ui-avatar [name]="item.name" [src]="picture(item)" [kind]="item.subject.kind" size="small" />
+                    <span class="alert-text">
+                      <strong>{{ item.title }}</strong>
+                      <span class="small muted">{{ item.body }}</span>
+                      <span class="small muted when">{{ ago(item.at) }}</span>
+                    </span>
+                  </a>
+                } @empty {
+                  <p class="small muted none">Nothing yet. Results and new matches will show up here.</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="menu-host" (focusout)="leftMenu($event)" (keydown)="arrows($event)">
+          <button type="button" class="who" aria-haspopup="menu" [attr.aria-expanded]="open() === 'account'" (click)="toggle('account')">
+            @if (account(); as a) {
+              <ui-avatar [name]="a.name" [src]="a.picture" [kind]="a.kind" size="small" />
+              <span class="who-name">{{ a.name }}</span>
+            } @else {
+              <span class="who-name">Account</span>
+            }
+            <ui-icon name="chevron-down" [size]="14" />
+          </button>
+
+          @if (open() === 'account') {
+            <div class="menu card" role="menu">
+              @if (account(); as a) {
+                <div class="menu-head">
+                  <ui-avatar [name]="a.name" [src]="a.picture" [kind]="a.kind" />
+                  <span class="menu-who">
+                    <strong>{{ a.name }}</strong>
+                    <span class="small muted">{{ a.detail }} · {{ a.label }}</span>
+                  </span>
+                </div>
+                <hr class="divider" />
+              }
+              <a role="menuitem" [routerLink]="base().concat('profile')" (click)="open.set(null)">
+                <ui-icon [name]="role() === 'creator' ? 'profile' : 'building'" [size]="18" /> {{ role() === 'creator' ? 'Profile' : 'Brand profile' }}
+              </a>
+              <button type="button" role="menuitem" (click)="switchAccount()"><ui-icon name="switch" [size]="18" /> Switch account</button>
+              <div class="menu-theme">
+                <span class="small muted">Theme</span>
+                <ui-theme-toggle />
+              </div>
+              <button type="button" role="menuitem" (click)="leave()"><ui-icon name="leave" [size]="18" /> Back to the start</button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    @if (session.actor()?.guest) {
+      <p class="visitor small" role="status">
+        <strong>You are looking around as a guest.</strong> Everything can be opened, nothing can be changed.
+        <button class="link" type="button" (click)="leave()">Choose who to act as</button>
+      </p>
+    }
+
+    <main id="main" tabindex="-1">
+      @if (unknown()) {
+        <div class="page">
+          <div class="card empty">
+            <h1 class="as-h3">This account does not exist</h1>
+            <p>It may have been removed when the demo data was reset.</p>
+            <button class="btn" type="button" (click)="session.choosing.set(role())">Choose an account</button>
+          </div>
+        </div>
+      } @else {
+        <router-outlet />
+      }
+    </main>
+
+    <app-status-strip />
+  </div>
+</div>
+
+@if (open() === 'more') {
+  <div class="more-sheet card" role="menu" aria-label="More pages">
+    @for (item of overflow(); track item.path) {
+      <a role="menuitem" [routerLink]="base().concat(item.path)" routerLinkActive="active" (click)="open.set(null)">
+        @if (item.path === 'brio') {
+            <ui-brio class="nav-brio" [size]="22" />
+          } @else {
+            <ui-icon [name]="item.icon" />
+          }
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </div>
+}
+
+<nav class="tabbar" aria-label="Main">
+  @for (item of tabs(); track item.path) {
+    <a [routerLink]="base().concat(item.path)" routerLinkActive="active">
+      @if (item.path === 'brio') {
+            <ui-brio class="nav-brio" [size]="22" />
+          } @else {
+            <ui-icon [name]="item.icon" />
+          }
+      <span>{{ item.label }}</span>
+    </a>
+  }
+  @if (overflow().length > 0) {
+    <button type="button" aria-haspopup="menu" [attr.aria-expanded]="open() === 'more'" [class.active]="open() === 'more'" (click)="toggle('more')">
+      <ui-icon name="more" />
+      <span>More</span>
+    </button>
+  }
+</nav>

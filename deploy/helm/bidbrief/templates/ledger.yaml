@@ -1,0 +1,54 @@
+{{- if .Values.ledger.bundled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "bidbrief.name" . }}-ledger
+  labels: {{- include "bidbrief.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "bidbrief.selector" . | nindent 4 }}
+    app.kubernetes.io/component: ledger
+  ports:
+    - name: http
+      port: 3068
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "bidbrief.name" . }}-ledger
+  labels: {{- include "bidbrief.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "bidbrief.selector" . | nindent 6 }}
+      app.kubernetes.io/component: ledger
+  template:
+    metadata:
+      labels:
+        {{- include "bidbrief.labels" . | nindent 8 }}
+        app.kubernetes.io/component: ledger
+    spec:
+      containers:
+        - name: ledger
+          image: {{ .Values.ledger.image }}
+          args: ["serve"]
+          ports:
+            - name: http
+              containerPort: 3068
+          env:
+            - name: POSTGRES_URI
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "bidbrief.name" . }}-database
+                  key: LEDGER_POSTGRES_URI
+            - name: AUTO_UPGRADE
+              value: "true"
+            - name: BIND
+              value: 0.0.0.0:3068
+          readinessProbe:
+            httpGet:
+              path: /_info
+              port: http
+            periodSeconds: 5
+{{- end }}

@@ -1,0 +1,22 @@
+{
+  "name": "bidbrief-motion",
+  "private": true,
+  "type": "module",
+  "description": "Brio, the mascot, built in code, and the short films on the first page. Renders into apps/web/public.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/fira-sans": "^5.3.0",
+    "@react-three/fiber": "9.8.2",
+    "@remotion/bundler": "4.0.547",
+    "@remotion/cli": "4.0.547",
+    "@remotion/renderer": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.547",
+    "three": "0.187.0"
+  }
+}

@@ -1,0 +1,196 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.group h2 {
+  margin-bottom: 16px;
+}
+
+.plain {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.plain legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.hint-link {
+  font-size: 12px;
+}
+
+.problems {
+  margin-top: 20px;
+}
+
+.problems ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.preview {
+  position: sticky;
+  top: 84px;
+}
+
+.preview h2 {
+  margin-bottom: 14px;
+}
+
+.big {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.big .unit {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.blockers {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+}
+
+.blockers li + li {
+  margin-top: 3px;
+}
+
+.blockers .num {
+  display: inline-block;
+  min-width: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.preview .label {
+  margin-bottom: 10px;
+}
+
+.preview .notice {
+  margin-top: 14px;
+}
+
+.foot {
+  margin-top: 14px;
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview {
+    position: static;
+  }
+}
+
+/* Steps */
+
+.stepper {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.stepper button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 14px 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.stepper .step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.stepper .current button {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.stepper .current .step-num {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.stepper .done button {
+  color: var(--ink-2);
+}
+
+.stepper .done .step-num {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--on-lime);
+  font-weight: 700;
+}
+
+.review {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border-radius: var(--radius-control);
+  background: var(--paper);
+}
+
+.review h3 {
+  margin-bottom: 12px;
+}
+
+.review p {
+  margin-top: 12px;
+}
+
+.actions {
+  justify-content: space-between;
+}
+
+@media (max-width: 720px) {
+  .stepper {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.deadline {
+  max-width: 260px;
+  margin-top: 8px;
+}

@@ -1,0 +1,1166 @@
+/*
+  Type. One family, Fira Sans, in four weights. Headings are bold and tight, text is regular,
+  figures use the family's tabular numerals so columns line up. No second face: the contrast
+  comes from weight and size.
+*/
+@import '@fontsource/fira-sans/latin-400.css';
+@import '@fontsource/fira-sans/latin-500.css';
+@import '@fontsource/fira-sans/latin-600.css';
+@import '@fontsource/fira-sans/latin-700.css';
+@import '@fontsource/fira-sans/latin-ext-400.css';
+@import '@fontsource/fira-sans/latin-ext-500.css';
+@import '@fontsource/fira-sans/latin-ext-600.css';
+@import '@fontsource/fira-sans/latin-ext-700.css';
+
+/* The attribute has to win over a class that sets its own display, such as .stats. */
+[hidden] {
+  display: none !important;
+}
+
+/*
+  Design tokens. Two accent colours, each with one job:
+    lime     the user's own action and a good outcome
+    apricot  information about a campaign
+  Everything else is paper, white and ink.
+*/
+:root {
+  --paper: #f5f4ef;
+  --surface: #ffffff;
+  --ink: #10201a;
+  --ink-2: #4a5650;
+  --ink-3: #5c665f;
+  --line: #e4e2da;
+  --line-strong: #cfcdc3;
+  --fill: #eeede7;
+
+  --lime: #c9f26b;
+  --lime-soft: #eefbd2;
+  --lime-ink: #233a06;
+
+  --apricot: #ffc9a3;
+  --apricot-soft: #fff1e6;
+  --apricot-ink: #8a3f14;
+
+  --danger: #a3301f;
+  --danger-soft: #fbeae7;
+
+  /*
+    Text on a filled accent, and surfaces that stay dark in both themes. These do not flip with
+    the theme: lime is lime in the light and in the dark, and what sits on it must stay readable.
+  */
+  --on-ink: #ffffff;
+  --on-lime: #233a06;
+  --on-apricot: #8a3f14;
+  --night: #10201a;
+  --on-night: #ffffff;
+  --burst-ink: #10201a;
+  --logo-tile: #10201a;
+  --skeleton-shine: #f7f6f1;
+  --hover-ink: #1c3229;
+  color-scheme: light;
+
+  /*
+    Corners are nearly square. This is a product about briefs, offers and a ledger: its surfaces
+    are sheets and slips of paper, not bubbles.
+  */
+  --radius-card: 4px;
+  --radius-control: 5px;
+  --radius-small: 3px;
+  --radius-pill: 3px;
+
+  /* SF Pro on Apple devices, Inter (bundled) everywhere else. */
+  --font: 'Fira Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-display: var(--font);
+  /* Figures: the same family with tabular numerals. Kept as its own name for the places that set figures. */
+  --font-mono: var(--font);
+
+  --page: 1240px;
+  --pattern-quiet: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2248%22 viewBox=%220 0 64 48%22%3E%3Cg transform=%22translate%286 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%2816%2C32%2C26%2C0.055%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%2816%2C32%2C26%2C0.055%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2838 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%2816%2C32%2C26%2C0.055%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%2816%2C32%2C26%2C0.055%29%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%2816%2C32%2C26%2C0.055%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%2816%2C32%2C26%2C0.055%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2822 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%2816%2C32%2C26%2C0.055%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%2816%2C32%2C26%2C0.055%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2854 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%2816%2C32%2C26%2C0.055%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%2816%2C32%2C26%2C0.055%29%22/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-accent: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2248%22 viewBox=%220 0 64 48%22%3E%3Cg transform=%22translate%286 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23ffc9a3%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23c9f26b%22/%3E%3C/g%3E%3Cg transform=%22translate%2838 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%2816%2C32%2C26%2C0.07%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%2816%2C32%2C26%2C0.07%29%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%2816%2C32%2C26%2C0.07%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%2816%2C32%2C26%2C0.07%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2822 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23ffc9a3%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23c9f26b%22/%3E%3C/g%3E%3Cg transform=%22translate%2854 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%2816%2C32%2C26%2C0.07%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%2816%2C32%2C26%2C0.07%29%22/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-dark: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2248%22 viewBox=%220 0 64 48%22%3E%3Cg transform=%22translate%286 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C201%2C163%2C0.16%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28201%2C242%2C107%2C0.2%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2838 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2822 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C201%2C163%2C0.16%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28201%2C242%2C107%2C0.2%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2854 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3C/svg%3E");
+  --mark-strip: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2216%22 viewBox=%220 0 96 16%22%3E%3Cg transform=%22translate%280 1%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%2310201a%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%2310201a%22/%3E%3C/g%3E%3Cg transform=%22translate%2832 1%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23ffc9a3%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23c9f26b%22/%3E%3C/g%3E%3Cg transform=%22translate%2864 1%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%2816%2C32%2C26%2C0.16%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%2816%2C32%2C26%2C0.16%29%22/%3E%3C/g%3E%3C/svg%3E");
+  --mark-stack: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%2240%22 viewBox=%220 0 150 40%22%3E%3Cg transform=%22translate%280 18%29 scale%280.9%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%2816%2C32%2C26%2C0.16%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%2816%2C32%2C26%2C0.16%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2838 10%29 scale%281.2%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23ffc9a3%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23ffc9a3%22/%3E%3C/g%3E%3Cg transform=%22translate%2886 0%29 scale%281.9%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23ffc9a3%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23c9f26b%22/%3E%3C/g%3E%3C/svg%3E");
+  --mark-on-line: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2230%22 height=%2220%22 viewBox=%220 0 30 20%22%3E%3Cg transform=%22translate%280 0%29 scale%281%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%2310201a%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%2310201a%22/%3E%3C/g%3E%3C/svg%3E");
+  --shadow: 0 1px 2px rgb(16 32 26 / 4%);
+  --shadow-pop: 0 12px 32px rgb(16 32 26 / 12%);
+
+  /*
+    The mark, repeated: as a quiet tile on paper, with the two accents, on dark surfaces, as a
+    separator strip and as the little stack above an empty state. Same two bowls as the logo.
+  */
+}
+
+/*
+  Scrollbars. One slim bar in the product's own colours everywhere something scrolls, in place
+  of the system one.
+*/
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@supports not (scrollbar-width: thin) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: var(--line-strong);
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+.pattern {
+  background-image: var(--pattern-quiet);
+  background-size: 64px 48px;
+}
+
+.pattern-accent {
+  background-image: var(--pattern-accent);
+  background-size: 64px 48px;
+}
+
+.pattern-dark {
+  background-color: var(--night);
+  color: var(--on-night);
+  background-image: var(--pattern-dark);
+  background-size: 64px 48px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*
+  The dark theme. Same roles, other values: paper becomes the dark ground, ink the light text.
+  It applies when the person chose it, or when they chose nothing and their device prefers it.
+  Keep the two blocks below identical.
+*/
+:root[data-theme='dark'] {
+  --paper: #0c1411;
+  --surface: #131d18;
+  --ink: #edf2ea;
+  --ink-2: #b9c4bc;
+  --ink-3: #8c988f;
+  --line: #233029;
+  --line-strong: #37493f;
+  --fill: #1a2620;
+  --lime-soft: #1f2f10;
+  --lime-ink: #d3f28f;
+  --apricot-soft: #33211a;
+  --apricot-ink: #ffc9a3;
+  --danger: #ff9d8c;
+  --danger-soft: #3a1c18;
+  --on-ink: #0c1411;
+  --night: #17251e;
+  --burst-ink: #edf2ea;
+  --logo-tile: #24352c;
+  --skeleton-shine: #223029;
+  --hover-ink: #ffffff;
+  --pattern-quiet: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2248%22 viewBox=%220 0 64 48%22%3E%3Cg transform=%22translate%286 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2838 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2822 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2854 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-accent: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2248%22 viewBox=%220 0 64 48%22%3E%3Cg transform=%22translate%286 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C201%2C163%2C0.75%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28201%2C242%2C107%2C0.8%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2838 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.07%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.07%29%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.07%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.07%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2822 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C201%2C163%2C0.75%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28201%2C242%2C107%2C0.8%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2854 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.07%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.07%29%22/%3E%3C/g%3E%3C/svg%3E");
+  --mark-strip: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2216%22 viewBox=%220 0 96 16%22%3E%3Cg transform=%22translate%280 1%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23edf2ea%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23edf2ea%22/%3E%3C/g%3E%3Cg transform=%22translate%2832 1%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23ffc9a3%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23c9f26b%22/%3E%3C/g%3E%3Cg transform=%22translate%2864 1%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.18%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.18%29%22/%3E%3C/g%3E%3C/svg%3E");
+  --mark-stack: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%2240%22 viewBox=%220 0 150 40%22%3E%3Cg transform=%22translate%280 18%29 scale%280.9%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.2%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.2%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2838 10%29 scale%281.2%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23ffc9a3%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23ffc9a3%22/%3E%3C/g%3E%3Cg transform=%22translate%2886 0%29 scale%281.9%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23ffc9a3%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23c9f26b%22/%3E%3C/g%3E%3C/svg%3E");
+  --mark-on-line: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2230%22 height=%2220%22 viewBox=%220 0 30 20%22%3E%3Cg transform=%22translate%280 0%29 scale%281%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23c9f26b%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23c9f26b%22/%3E%3C/g%3E%3C/svg%3E");
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-pop: 0 14px 36px rgb(0 0 0 / 50%);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #0c1411;
+    --surface: #131d18;
+    --ink: #edf2ea;
+    --ink-2: #b9c4bc;
+    --ink-3: #8c988f;
+    --line: #233029;
+    --line-strong: #37493f;
+    --fill: #1a2620;
+    --lime-soft: #1f2f10;
+    --lime-ink: #d3f28f;
+    --apricot-soft: #33211a;
+    --apricot-ink: #ffc9a3;
+    --danger: #ff9d8c;
+    --danger-soft: #3a1c18;
+    --on-ink: #0c1411;
+    --night: #17251e;
+    --burst-ink: #edf2ea;
+    --logo-tile: #24352c;
+    --skeleton-shine: #223029;
+    --hover-ink: #ffffff;
+  --pattern-quiet: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2248%22 viewBox=%220 0 64 48%22%3E%3Cg transform=%22translate%286 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2838 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2822 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2854 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.05%29%22/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-accent: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2248%22 viewBox=%220 0 64 48%22%3E%3Cg transform=%22translate%286 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C201%2C163%2C0.75%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28201%2C242%2C107%2C0.8%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2838 5%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.07%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.07%29%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.07%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.07%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2822 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C201%2C163%2C0.75%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28201%2C242%2C107%2C0.8%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2854 29%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.07%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.07%29%22/%3E%3C/g%3E%3C/svg%3E");
+  --mark-strip: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2216%22 viewBox=%220 0 96 16%22%3E%3Cg transform=%22translate%280 1%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23edf2ea%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23edf2ea%22/%3E%3C/g%3E%3Cg transform=%22translate%2832 1%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23ffc9a3%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23c9f26b%22/%3E%3C/g%3E%3Cg transform=%22translate%2864 1%29 scale%280.7%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.18%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.18%29%22/%3E%3C/g%3E%3C/svg%3E");
+  --mark-stack: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%2240%22 viewBox=%220 0 150 40%22%3E%3Cg transform=%22translate%280 18%29 scale%280.9%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22rgba%28255%2C255%2C255%2C0.2%29%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22rgba%28255%2C255%2C255%2C0.2%29%22/%3E%3C/g%3E%3Cg transform=%22translate%2838 10%29 scale%281.2%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23ffc9a3%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23ffc9a3%22/%3E%3C/g%3E%3Cg transform=%22translate%2886 0%29 scale%281.9%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23ffc9a3%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23c9f26b%22/%3E%3C/g%3E%3C/svg%3E");
+  --mark-on-line: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2230%22 height=%2220%22 viewBox=%220 0 30 20%22%3E%3Cg transform=%22translate%280 0%29 scale%281%29%22%3E%3Cpath d=%22M1 1h3a9 9 0 0 1 0 18H1z%22 fill=%22%23c9f26b%22/%3E%3Cpath d=%22M19 1h1.500a9 9 0 0 1 0 18H15z%22 fill=%22%23c9f26b%22/%3E%3C/g%3E%3C/svg%3E");
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%);
+    --shadow-pop: 0 14px 36px rgb(0 0 0 / 50%);
+    color-scheme: dark;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 46px);
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+h1 .num,
+h2 .num {
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+.muted {
+  color: var(--ink-3);
+}
+
+.secondary {
+  color: var(--ink-2);
+}
+
+.small {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.label {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+.lede {
+  margin-top: 6px;
+  font-size: 17px;
+  color: var(--ink-3);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Page frame */
+
+.page {
+  width: 100%;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.breadcrumb {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.breadcrumb a {
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--ink);
+}
+
+/* Card */
+
+/* A sheet: white, a hairline, square. No shadow, nothing floats. */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+}
+
+.card-pad {
+  padding: 20px;
+}
+
+.card-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.divider {
+  height: 1px;
+  margin: 16px 0;
+  border: 0;
+  background: var(--line);
+}
+
+/* Button */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    opacity 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--hover-ink);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-block {
+  width: 100%;
+  min-height: 50px;
+  font-size: 16px;
+}
+
+.btn-quiet {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.btn-quiet:hover:not(:disabled) {
+  background: var(--fill);
+}
+
+.btn-small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--ink);
+}
+
+/* Chip */
+
+/* A tag: a word on a small slip with nearly square corners. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.chip-info {
+  background: var(--apricot);
+  color: var(--on-apricot);
+}
+
+.chip-good {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+
+.chip-bad {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.chip-line {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Form */
+
+.field {
+  display: block;
+}
+
+.field > .label {
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.field .hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.field .hint.error,
+.error-text {
+  color: var(--danger);
+}
+
+.input,
+.select,
+.textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: 15px;
+}
+
+.textarea {
+  min-height: 108px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.input:hover,
+.select:hover,
+.textarea:hover {
+  border-color: var(--ink-3);
+}
+
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible {
+  outline-offset: 0;
+  border-color: var(--ink);
+}
+
+.input-affix {
+  position: relative;
+}
+
+.input-affix .input {
+  padding-right: 56px;
+}
+
+.input-affix .affix {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-grid .wide {
+  grid-column: 1 / -1;
+}
+
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--ink-3);
+}
+
+.choice:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.choice:has(input:disabled) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Table */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  padding: 0 12px 10px;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-3);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.table td {
+  padding: 13px 12px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 0;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+
+.table .right {
+  text-align: right;
+}
+
+.table .nowrap {
+  white-space: nowrap;
+}
+
+/* Key and value list */
+
+.kv {
+  display: grid;
+  grid-template-columns: minmax(38%, auto) minmax(0, 1fr);
+  gap: 9px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.kv dt {
+  color: var(--ink-3);
+}
+
+.kv dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* Stat card */
+
+/*
+  Figures at the top of a page. One ruled strip with the figures side by side, read like the
+  summary line of a statement. Not a row of tiles.
+*/
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.stats > .stat,
+.stats > .card.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 20px 18px;
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
+}
+
+.stats > .stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.unit {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+/* Section and row list */
+
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 32px 0 12px;
+}
+
+.section-title:first-child {
+  margin-top: 0;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.row:last-child {
+  padding-bottom: 0;
+}
+
+.row-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.row-text strong {
+  font-weight: 600;
+}
+
+/* Tabs */
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  /* A row of tabs that does not fit scrolls sideways; it never pushes the page wider. */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.tab {
+  position: relative;
+  flex: none;
+  white-space: nowrap;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[aria-selected='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--ink);
+}
+
+.tab .count {
+  margin-left: 6px;
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+/* Notice */
+
+.notice {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  background: var(--apricot-soft);
+  color: var(--apricot-ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.notice-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.notice-plain {
+  background: var(--fill);
+  color: var(--ink-2);
+}
+
+.empty {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+.empty h3,
+.empty .as-h3 {
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.empty p {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* The mark, growing, above the words of an empty state. */
+.empty::before {
+  content: '';
+  display: block;
+  width: 150px;
+  height: 40px;
+  margin: 0 auto 18px;
+  background: var(--mark-stack) center / contain no-repeat;
+}
+
+/*
+  The rule under a page's title carries the mark: it sits on the line at the left, breaking it.
+  This is the separator most pages share.
+*/
+.page-head {
+  position: relative;
+}
+
+.page-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -7px;
+  width: 30px;
+  height: 13px;
+  padding-right: 10px;
+  background:
+    var(--mark-on-line) left center / 20px 13px no-repeat,
+    var(--paper);
+}
+
+/* Search field with an icon in front. */
+.search-field {
+  position: relative;
+  display: block;
+}
+
+.search-field ui-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.search-field .input {
+  padding-left: 38px;
+}
+
+/*
+  A placeholder for content that is still loading. It stays invisible for the first moment: most
+  loads finish sooner, and a placeholder that flashes for a few frames is worse than none.
+*/
+.skeleton {
+  border-radius: var(--radius-card);
+  background: linear-gradient(90deg, var(--fill) 25%, var(--skeleton-shine) 50%, var(--fill) 75%);
+  background-size: 200% 100%;
+  opacity: 0;
+  animation:
+    shimmer 1.4s linear infinite,
+    appear 0.2s ease-out 0.4s forwards;
+}
+
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 20px 16px 48px;
+  }
+
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The unit after a large figure is set small. */
+.unit {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/*
+  The ink band: a full-width strip in the dark ink with light text, for the one thing on a page that
+  should be seen first. Square, edge to edge inside the page column, no shadow.
+*/
+.ink-band {
+  background: var(--night);
+  color: var(--on-night);
+  border-radius: var(--radius-card);
+}
+
+.ink-band .muted,
+.ink-band .label,
+.ink-band .secondary {
+  color: rgb(255 255 255 / 72%);
+}
+
+/* A numbered run of rows under hairlines: 01, 02, 03. Used where steps are listed. */
+.numbered {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: row;
+}
+
+.numbered > li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: baseline;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line-strong);
+  counter-increment: row;
+}
+
+.numbered > li::before {
+  content: counter(row, decimal-leading-zero);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+input,
+select,
+textarea,
+button {
+  border-radius: var(--radius-control);
+}
+
+/* The line across the top when the server or the connection is in trouble. */
+.trouble {
+  position: fixed;
+  left: 50%;
+  top: 10px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  padding: 8px 10px 8px 16px;
+  border-radius: var(--radius-card);
+  background: var(--night);
+  color: var(--on-night);
+  font-size: 14px;
+  box-shadow: var(--shadow-pop);
+  transform: translateX(-50%);
+}
+
+.trouble .btn {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+
+/* What the browser scrolls into view stays clear of the bars at the top and the bottom. */
+html {
+  scroll-padding-top: 84px;
+}
+
+@media (max-width: 900px) {
+  html {
+    scroll-padding-bottom: 88px;
+  }
+}
+
+::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+/* A heading and a label beside it wrap rather than push a narrow screen sideways. */
+.card-title {
+  flex-wrap: wrap;
+}
+
+.kv {
+  grid-template-columns: minmax(0, auto) minmax(45%, 1fr);
+}
+
+.kv dd {
+  overflow-wrap: anywhere;
+}
+
+/* With motion turned off nothing may stay invisible waiting for an animation. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    opacity: 1;
+  }
+}
+
+/* What people type can be one very long word or link: it breaks instead of widening the page. */
+h1,
+h2,
+h3,
+p,
+li,
+dd,
+strong,
+blockquote,
+summary,
+.breadcrumb span {
+  overflow-wrap: anywhere;
+}
+
+.table th,
+.table th strong {
+  overflow-wrap: normal;
+}
+
+/* A brief keeps the lines and bullets it was written with. */
+.brief,
+.brief-text,
+.brief p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* A heading that sits one level up in the outline but looks like a third-level one. */
+h1.as-h3,
+h2.as-h3 {
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* A notice never pushes a narrow screen sideways. */
+.notice {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* A column of cards is as wide as the screen, whatever the widest field inside would like. */
+.stack > * {
+  min-width: 0;
+}
+
+.textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+

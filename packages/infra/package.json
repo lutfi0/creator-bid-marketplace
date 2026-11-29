@@ -1,0 +1,25 @@
+{
+  "name": "@bidbrief/infra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared plumbing for the server and the worker: database, migrations, ledger client, outbox, events.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts",
+    "./testing-payments": "./src/testing-payments.ts",
+    "./webhook": "./src/webhook.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bidbrief/domain": "*",
+    "pg": "^8.23.1",
+    "pino": "^10.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.11.0"
+  }
+}

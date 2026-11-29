@@ -1,0 +1,229 @@
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.projection {
+  margin-bottom: 16px;
+}
+
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 18px;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.unit {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.warn {
+  color: var(--apricot-ink);
+}
+
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mark.good {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.side {
+  display: grid;
+  gap: 16px;
+}
+
+.side-title {
+  margin-bottom: 14px;
+}
+
+.creator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.creator strong {
+  font-weight: 600;
+}
+
+.creator-facts,
+.reason,
+.when {
+  display: block;
+}
+
+/* One fact per line, so the column stays narrow and the result column stays in view. */
+.creator-facts span {
+  display: block;
+  white-space: nowrap;
+}
+
+.factor {
+  margin-left: 4px;
+}
+
+.reason {
+  margin-top: 4px;
+}
+
+.brief {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.brief summary {
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.brief p {
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+
+.movements {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.movements li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.movements li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.amount {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.foot {
+  margin-top: 12px;
+}
+
+@media (max-width: 1000px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Seven columns in two thirds of the page: a little less air between them keeps it all in view. */
+.table th:not(:first-child):not(:last-child),
+.table td:not(:first-child):not(:last-child) {
+  padding-left: 7px;
+  padding-right: 7px;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-left: 7px;
+}
+
+.table-note {
+  margin-bottom: 14px;
+}
+
+a.creator {
+  text-decoration: none;
+}
+
+a.creator:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.brief-text {
+  margin-bottom: 12px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.money {
+  max-width: 560px;
+}
+
+@media (max-width: 900px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.handle {
+  display: block;
+}
+
+.reason.yours {
+  color: var(--apricot-ink);
+  font-weight: 600;
+}
+
+.audience {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@bidbrief/paysim",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A simulated payment provider: intents, test cards, a bank approval step, refunds and signed webhooks. Charges nothing.",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bidbrief/infra": "*",
+    "fastify": "^5.12.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
+  }
+}

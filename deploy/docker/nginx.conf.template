@@ -1,0 +1,75 @@
+map $http_upgrade $connection_upgrade {
+  default upgrade;
+  ''      close;
+}
+
+server {
+  listen 8080;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  # Resolve the upstream at request time, so nginx starts even if the server is not up yet.
+  resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+  set $api http://${API_UPSTREAM};
+  set $paysim http://${PAYSIM_UPSTREAM};
+
+  add_header X-Content-Type-Options nosniff always;
+  add_header Referrer-Policy strict-origin-when-cross-origin always;
+  add_header X-Frame-Options DENY always;
+
+  gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml;
+
+  # The payment provider. The checkout page sends the card here, not to the application server,
+  # which is how a real provider is used too. Only the two calls a browser makes are forwarded
+  # (confirming a payment and the bank's approval screen), both guarded by the payment's client
+  # secret. The provider's secret-key calls are for the application server alone and are not
+  # reachable from outside.
+  location ~ "^/psp/v1/payment_intents/[A-Za-z0-9_]+/(confirm|authorize)$" {
+    rewrite ^/psp/(.*)$ /$1 break;
+    proxy_pass $paysim;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Authorization "";
+    add_header Cache-Control "no-store" always;
+  }
+
+  location /psp/ {
+    return 404;
+  }
+
+  location /api/ {
+    # A creator uploads the raw cut of a video through here. The server enforces the real limit
+    # (UPLOAD_MAX_MB, 200 MB unless set) and reads the upload as a stream, so it is not buffered twice.
+    client_max_body_size 1g;
+    proxy_request_buffering off;
+    proxy_pass $api;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_read_timeout 3600s;
+  }
+
+  # Pictures and the video keep their names, so they are cached for a day and checked again after that.
+  location ~ ^/(img|video)/ {
+    expires 1d;
+    add_header Cache-Control "public";
+    try_files $uri =404;
+  }
+
+  # File names contain a content hash, so they can be cached for good.
+  location ~* \.(?:js|css|woff2?)$ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    try_files $uri =404;
+  }
+
+  # Every other path is a page of the single-page app.
+  location / {
+    add_header Cache-Control "no-cache";
+    try_files $uri /index.html;
+  }
+}

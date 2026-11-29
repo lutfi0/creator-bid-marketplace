@@ -1,0 +1,70 @@
+{{- if .Values.payments.bundled }}
+# The simulated payment provider. It charges no card and keeps its payments in memory and in a
+# scratch file, so it runs as a single replica. Not for production: there, the server talks to a
+# real provider and this is switched off with payments.bundled=false.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "bidbrief.name" . }}-paysim
+  labels: {{- include "bidbrief.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "bidbrief.selector" . | nindent 4 }}
+    app.kubernetes.io/component: paysim
+  ports:
+    - name: http
+      port: 4242
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "bidbrief.name" . }}-paysim
+  labels: {{- include "bidbrief.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "bidbrief.selector" . | nindent 6 }}
+      app.kubernetes.io/component: paysim
+  template:
+    metadata:
+      labels:
+        {{- include "bidbrief.labels" . | nindent 8 }}
+        app.kubernetes.io/component: paysim
+    spec:
+      containers:
+        - name: paysim
+          image: "{{ .Values.image.paysim }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 4242
+          env:
+            - name: PAYSIM_API_KEY
+              value: {{ .Values.payments.apiKey | quote }}
+            - name: PAYMENT_WEBHOOK_SECRET
+              value: {{ .Values.payments.webhookSecret | quote }}
+            - name: PAYMENT_WEBHOOK_URL
+              value: "http://{{ include "bidbrief.name" . }}-server:3000/api/webhooks/payments"
+            - name: PAYSIM_STATE_FILE
+              value: /data/paysim-state.json
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 10m, memory: 64Mi }
+            limits: { memory: 128Mi }
+          securityContext: {{- include "bidbrief.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - name: state
+              mountPath: /data
+      volumes:
+        # The root file system is read-only. Payments that are still open are lost when the pod is replaced.
+        - name: state
+          emptyDir: {}
+{{- end }}

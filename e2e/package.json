@@ -1,0 +1,12 @@
+{
+  "name": "bidbrief-e2e",
+  "private": true,
+  "type": "module",
+  "description": "The whole loop of the running product in a real browser",
+  "scripts": {
+    "test": "node loop.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^25.19.0"
+  }
+}

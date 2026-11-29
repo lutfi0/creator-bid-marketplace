@@ -1,0 +1,6 @@
+apiVersion: v2
+name: bidbrief
+description: A two-sided creator marketplace. Web frontend, application server and a scheduled closing job.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

@@ -1,0 +1,280 @@
+<div class="page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a [routerLink]="['/advertiser', advertiserId(), 'campaigns']">Campaigns</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ detail()?.campaign?.title ?? 'Campaign' }}</span>
+  </nav>
+
+  @if (error(); as message) {
+    <p class="notice notice-error" role="alert">{{ message }}</p>
+  } @else if (detail(); as d) {
+    <header class="page-head">
+      <div>
+        <div class="title-row">
+          <h1>{{ d.campaign.title }}</h1>
+          @if (open()) {
+            <span class="chip chip-good">Open</span>
+          } @else if (d.campaign.status === 'unpaid') {
+            <span class="chip chip-info">Not paid yet</span>
+          } @else {
+            <span class="chip">Closed</span>
+          }
+        </div>
+        <p class="lede">
+          @if (open()) {
+            <ui-closes [deadline]="d.campaign.biddingDeadline" />. {{ d.summary.bids }} offer{{ d.summary.bids === 1 ? '' : 's' }} so far from
+            {{ d.eligibleCreators }} matching creator{{ d.eligibleCreators === 1 ? '' : 's' }}.
+          } @else if (d.campaign.status === 'unpaid') {
+            Waiting for payment. Nothing is reserved and nobody can make an offer yet.
+          } @else {
+            Closed {{ d.campaign.closedAt | dateTime }}. {{ d.summary.winners }} of {{ d.summary.bids }} offer{{ d.summary.bids === 1 ? '' : 's' }}
+            accepted.
+          }
+        </p>
+      </div>
+    </header>
+
+    @if (d.campaign.status === 'unpaid') {
+      <p class="notice projection" role="status">
+        <span>This campaign is not paid for yet, so creators cannot see it. Bidding time starts when the payment arrives.</span>
+        <a class="btn btn-small" [routerLink]="['/advertiser', advertiserId(), 'campaigns', d.campaign.id, 'pay']">Pay now</a>
+      </p>
+    }
+
+    @if (open()) {
+      <p class="notice notice-plain projection" role="status">
+        These figures are a projection: what would happen if bidding closed now. Offers are accepted for you at the deadline, by the same
+        rules.
+      </p>
+    }
+
+    @if (d.campaign.visibility === 'private') {
+      <p class="notice notice-plain projection">Agreed directly with one creator. There was no bidding round and no target to meet.</p>
+    }
+
+    @if (open()) {
+      <ui-brio-ask [advertiserId]="advertiserId()" title="Want more creators to compare? Ask Brio" [asks]="asks()" />
+    }
+
+    <div class="stats" [hidden]="d.campaign.status === 'unpaid'">
+      <div class="card stat">
+        <span class="label">Budget</span>
+        <span class="stat-value num">{{ d.campaign.budgetMinor | amount }} <span class="unit">{{ d.campaign.currency }}</span></span>
+        <span class="small muted">platform fee included</span>
+      </div>
+      <div class="card stat">
+        <span class="label">{{ open() ? 'Would spend' : 'Spent' }}</span>
+        <span class="stat-value num">{{ d.summary.spentMinor | amount }} <span class="unit">{{ d.campaign.currency }}</span></span>
+        <span class="small muted num">{{ d.summary.refundMinor | money: d.campaign.currency }} {{ open() ? 'would be returned' : 'returned' }}</span>
+      </div>
+      <div class="card stat">
+        <span class="label">Creators</span>
+        <span class="stat-value num">{{ d.summary.winners }}</span>
+        <span class="small" [class.muted]="!d.summary.belowMinCreators" [class.warn]="d.summary.belowMinCreators">
+          @if (!open() && videos() > 0) {
+            {{ videos() }} video{{ videos() === 1 ? '' : 's' }} delivered
+          } @else {
+            {{ d.summary.belowMinCreators ? 'below your minimum of ' + d.campaign.minCreators : 'minimum ' + d.campaign.minCreators }}
+          }
+        </span>
+      </div>
+      <div class="card stat">
+        <span class="label">Expected views in {{ marketLabel[d.campaign.market] }}</span>
+        <span class="stat-value num">{{ d.summary.expectedViews | num }}</span>
+        <span class="small muted num">
+          @if (d.summary.blendedCpmMinor !== null && d.campaign.visibility === 'private') {
+            CPM {{ d.summary.blendedCpmMinor | amount: 'always' }} {{ d.campaign.currency }}
+          } @else if (d.summary.effectiveCpmMinor !== null) {
+            @if (cpmOnTarget()) {
+              <span class="mark good" aria-hidden="true">✓</span>
+            }
+            CPM {{ d.summary.effectiveCpmMinor | amount: 'always' }} {{ d.campaign.currency }} with engagement counted,
+            {{ cpmOnTarget() ? 'within' : 'above' }} your target of {{ d.campaign.targetCpmMinor | amount: 'always' }}.
+            Without the adjustment {{ d.summary.blendedCpmMinor | amount: 'always' }}.
+          } @else {
+            no accepted offers
+          }
+        </span>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Campaign">
+      <button class="tab" type="button" role="tab" [attr.aria-selected]="tab() === 'offers'" (click)="tab.set('offers')">
+        Offers<span class="count num">{{ d.bids.length }}</span>
+      </button>
+      <button class="tab" type="button" role="tab" [attr.aria-selected]="tab() === 'details'" (click)="tab.set('details')">Brief and settings</button>
+      <button class="tab" type="button" role="tab" [attr.aria-selected]="tab() === 'money'" (click)="tab.set('money')">Money</button>
+    </div>
+
+    @switch (tab()) {
+      @case ('offers') {
+        <section class="card card-pad" aria-label="Offers">
+          @if (d.bids.length === 0) {
+            <div class="empty">
+              <h3>{{ open() ? 'No offers yet' : d.campaign.status === 'unpaid' ? 'Not live yet' : 'Nobody made an offer' }}</h3>
+              <p>
+                @if (d.campaign.status === 'unpaid') {
+                  Creators see this campaign, and can make offers, once it is paid for.
+                } @else if (open()) {
+                  {{ d.eligibleCreators }} creator{{ d.eligibleCreators === 1 ? '' : 's' }} can see this campaign. Their offers appear here as
+                  they come in.
+                } @else {
+                  The whole budget was returned to you.
+                }
+              </p>
+            </div>
+          } @else {
+            <p class="small muted table-note">Ranked by cost per 1,000 views, with engagement taken into account. The lowest is accepted first.</p>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Creator</th>
+                    <th class="right">Expected views</th>
+                    <th class="right">Their rate</th>
+                    <th class="right">Your cost</th>
+                    <th class="right">CPM</th>
+                    <th>{{ open() ? 'If closed now' : 'Result' }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (bid of d.bids; track bid.id) {
+                    <tr>
+                      <td class="num muted">{{ bid.outcome?.rank ?? '–' }}</td>
+                      <td>
+                        <a class="creator" [routerLink]="['/advertiser', advertiserId(), 'creators', bid.creator.id]">
+                          <ui-avatar [name]="bid.creator.displayName" [src]="session.creatorPhoto(bid.creator.id)" />
+                          <span>
+                            <strong>{{ bid.creator.displayName }}</strong>
+                            <span class="small muted handle">{{ '@' + bid.creator.handle }}</span>
+                            <span class="small muted creator-facts num">
+                              <span>{{ bid.creator.followers | compact }} followers</span>
+                              <span>{{ bid.creator.engagementRate | percent }} engagement</span>
+                            </span>
+                            <span class="audience num">
+                              @if (bid.creator.selfReported) {
+                                <span class="chip chip-line">Figures self-reported</span>
+                              } @else if (bid.creator.qualityScore !== null) {
+                                <span class="chip" [class.chip-good]="bid.creator.qualityScore >= 75" [class.chip-bad]="bid.creator.qualityScore < 50">
+                                  Audience quality {{ bid.creator.qualityScore }}
+                                </span>
+                              }
+                              <span class="small muted">{{ bid.creator.audienceShare | percent }} in {{ marketLabel[d.campaign.market] }}</span>
+                            </span>
+                          </span>
+                        </a>
+                      </td>
+                      <td class="right num nowrap">
+                        {{ bid.expectedViews | num }}
+                        @if (bid.qualityFactor !== 1) {
+                          <span class="small muted factor" title="Engagement factor against the median of the creator's tier">× {{ bid.qualityFactor.toFixed(2) }}</span>
+                        }
+                      </td>
+                      <td class="right num nowrap">{{ bid.amountMinor | money: d.campaign.currency }}</td>
+                      <td class="right num nowrap">{{ bid.costMinor | money: d.campaign.currency : 'always' }}</td>
+                      <td class="right num nowrap">{{ bid.adjustedCpm | amount: 'always' }}</td>
+                      <td>
+                        @if (bid.outcome?.status === 'won') {
+                          <span class="chip chip-good">{{ open() ? 'Would be accepted' : 'Accepted' }}</span>
+                          @if (!open() && bid.deliveryStage; as stage) {
+                            <a class="small reason" [class.yours]="words(stage).yours" [routerLink]="['/advertiser', advertiserId(), 'campaigns', d.campaign.id, 'deliveries', bid.id]">
+                              {{ words(stage).label }}{{ bid.delivery ? ' ' + (bid.delivery.deliveredAt | date) : '' }}
+                            </a>
+                          }
+                        } @else if (bid.outcome) {
+                          <span class="chip">Not selected</span>
+                          @if (bid.outcome.lossReason; as reason) {
+                            <span class="small muted reason">{{ lossReason[reason] }}</span>
+                          }
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      }
+      @case ('details') {
+        <div class="two">
+          <section class="card card-pad" aria-labelledby="brief-title">
+            <h2 id="brief-title" class="side-title">Brief</h2>
+            <p class="brief-text">{{ d.campaign.brief }}</p>
+            <p class="small muted">Each selected creator makes one {{ platformLabel[d.campaign.platform] }} video on their own account.</p>
+          </section>
+          <section class="card card-pad" aria-labelledby="settings-title">
+            <h2 id="settings-title" class="side-title">Settings</h2>
+            <dl class="kv">
+              <dt>Type</dt>
+              <dd><span class="chip chip-info">{{ typeLabel[d.campaign.type] }}</span></dd>
+              <dt>Platform</dt>
+              <dd>{{ platformLabel[d.campaign.platform] }}</dd>
+              <dt>Market</dt>
+              <dd>{{ marketLabel[d.campaign.market] }}</dd>
+              <dt>Genres</dt>
+              <dd>
+                @for (genre of d.campaign.genres; track genre; let last = $last) {
+                  {{ genreLabel(genre) }}{{ last ? '' : ', ' }}
+                } @empty {
+                  Any
+                }
+              </dd>
+              <dt>Minimum followers</dt>
+              <dd class="num">{{ d.campaign.minFollowers | num }}</dd>
+              <dt>Minimum engagement</dt>
+              <dd class="num">{{ d.campaign.minEngagementRate | percent }}</dd>
+              <dt>Target CPM</dt>
+              <dd class="num">{{ d.campaign.targetCpmMinor | money: d.campaign.currency : 'always' }}</dd>
+              <dt>Maximum CPM</dt>
+              <dd class="num">{{ d.campaign.maxCpmMinor | money: d.campaign.currency : 'always' }}</dd>
+              <dt>Minimum creators</dt>
+              <dd class="num">{{ d.campaign.minCreators }}</dd>
+              <dt>Limit per creator</dt>
+              <dd class="num">{{ d.campaign.creatorCapMinor | money: d.campaign.currency }}</dd>
+              <dt>Platform fee</dt>
+              <dd class="num">{{ d.campaign.feeBps / 10000 | percent }}</dd>
+              <dt>Bidding deadline</dt>
+              <dd class="num">{{ d.campaign.biddingDeadline | dateTime }}</dd>
+            </dl>
+          </section>
+        </div>
+      }
+      @default {
+        <ui-payment-summary [advertiserId]="advertiserId()" [campaignId]="campaignId()" />
+        <section class="card card-pad money" aria-labelledby="money-title">
+          <h2 id="money-title" class="side-title">Money movement</h2>
+          <ul class="movements">
+            @for (line of movements(); track line.label) {
+              <li>
+                <span>
+                  {{ movementLabel[line.label] }}@if (line.count) { <span class="muted"> ({{ line.count }})</span> }
+                  <span class="small muted when">
+                    @if (line.status === 'posted') {
+                      Booked {{ line.at | dateTime }}
+                    } @else {
+                      Waiting for the ledger. It is booked automatically on the next run.
+                    }
+                  </span>
+                </span>
+                <span class="num amount">{{ line.amountMinor | money: d.campaign.currency : 'always' }}</span>
+              </li>
+            }
+          </ul>
+          <p class="small muted foot">
+            Recorded in a double-entry ledger. The payment itself is simulated in this demo.
+            @if (open()) {
+              Payouts, the platform fee and any unused budget are booked when bidding closes.
+            }
+          </p>
+        </section>
+      }
+    }
+  } @else {
+    <div aria-busy="true">
+      <div class="skeleton" style="height: 96px; margin-bottom: 16px"></div>
+      <div class="skeleton" style="height: 420px"></div>
+    </div>
+  }
+</div>

@@ -1,0 +1,276 @@
+<div class="page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a [routerLink]="['/advertiser', advertiserId(), 'campaigns']">Campaigns</a>
+    <span aria-hidden="true">/</span>
+    <span>New campaign</span>
+  </nav>
+  <header class="page-head">
+    <div>
+      <h1>New campaign</h1>
+      <p class="lede">Say what you want made, who should make it and what a view is worth to you.</p>
+    </div>
+  </header>
+
+  <ol class="stepper" aria-label="Steps">
+    @for (label of steps; track label; let i = $index) {
+      <li [class.current]="step() === i" [class.done]="step() > i">
+        <button type="button" [attr.aria-current]="step() === i ? 'step' : null" (click)="go(i)">
+          <span class="step-num num">{{ step() > i ? '✓' : i + 1 }}</span>
+          <span>{{ label }}</span>
+        </button>
+      </li>
+    }
+  </ol>
+
+  <div class="layout">
+    <form class="card card-pad" (submit)="publish($event)" novalidate>
+      @switch (step()) {
+        @case (0) {
+          <section class="group" aria-labelledby="g-what">
+            <h2 id="g-what">What you want made</h2>
+            <ui-brio-ask [advertiserId]="advertiserId()" title="Stuck on the brief? Brio writes a first draft" [asks]="['Draft a campaign brief about our new product']" />
+            <div class="form-grid">
+              <label class="field wide">
+                <span class="label" id="l-title">Campaign title</span>
+                <input class="input" name="title" autocomplete="off" maxlength="120" aria-labelledby="l-title" aria-describedby="h-title" [attr.aria-invalid]="wrong().title" [value]="title()" (input)="title.set(text($event))" />
+                <span class="hint" id="h-title">Creators see this first. Name the product or the moment, not the campaign code.</span>
+              </label>
+              <label class="field wide">
+                <span class="label" id="l-brief">Brief</span>
+                <textarea class="textarea" name="brief" maxlength="2000" aria-labelledby="l-brief" aria-describedby="h-brief" [attr.aria-invalid]="wrong().brief" [value]="brief()" (input)="brief.set(text($event))"></textarea>
+                <span class="hint" id="h-brief">What should be in the video, and what should not. Each selected creator makes one short video on their own account.</span>
+              </label>
+              <fieldset class="field wide plain">
+                <legend class="label">Type</legend>
+                <div class="choice-row">
+                  @for (t of types; track t) {
+                    <label class="choice"><input type="radio" name="type" [checked]="type() === t" (change)="type.set(t)" />{{ typeLabel[t] }}</label>
+                  }
+                </div>
+              </fieldset>
+            </div>
+          </section>
+        }
+        @case (1) {
+          <section class="group" aria-labelledby="g-who">
+            <h2 id="g-who">Who should make it</h2>
+            <div class="form-grid">
+              <fieldset class="field plain">
+                <legend class="label">Platform</legend>
+                <div class="choice-row">
+                  @for (p of platforms; track p) {
+                    <label class="choice"><input type="radio" name="platform" [checked]="platform() === p" (change)="platform.set(p)" />{{ platformLabel[p] }}</label>
+                  }
+                </div>
+              </fieldset>
+              <label class="field">
+                <span class="label">Audience market</span>
+                <select class="select" (change)="market.set($any(text($event)))">
+                  @for (m of markets; track m) {
+                    <option [value]="m" [selected]="market() === m">{{ marketLabel[m] }}</option>
+                  }
+                </select>
+                <span class="hint">Only views from this country count towards your CPM.</span>
+              </label>
+              <fieldset class="field wide plain">
+                <legend class="label">Genres. Leave empty to accept every genre.</legend>
+                <div class="choice-row">
+                  @for (g of allGenres; track g) {
+                    <label class="choice">
+                      <input type="checkbox" [checked]="genres().includes(g)" [disabled]="!genres().includes(g) && genres().length >= 5" (change)="toggleGenre(g)" />
+                      {{ genreLabel(g) }}
+                    </label>
+                  }
+                </div>
+              </fieldset>
+              <label class="field">
+                <span class="label" id="l-followers">Minimum followers</span>
+                <input class="input num" inputmode="numeric" aria-labelledby="l-followers" [attr.aria-invalid]="wrong().followers" [value]="minFollowers()" (input)="minFollowers.set(text($event))" />
+              </label>
+              <label class="field">
+                <span class="label" id="l-engagement">Minimum engagement rate</span>
+                <span class="input-affix">
+                  <input class="input num" inputmode="decimal" aria-labelledby="l-engagement" [attr.aria-invalid]="wrong().engagement" [value]="minEngagement()" (input)="minEngagement.set(text($event))" />
+                  <span class="affix">%</span>
+                </span>
+              </label>
+            </div>
+          </section>
+        }
+        @default {
+          <section class="group" aria-labelledby="g-money">
+            <h2 id="g-money">Budget and price</h2>
+            <div class="form-grid">
+              <label class="field">
+                <span class="label" id="l-budget">Total budget</span>
+                <span class="input-affix">
+                  <input class="input num" inputmode="decimal" aria-labelledby="l-budget" aria-describedby="h-budget" [attr.aria-invalid]="wrong().budget" [value]="budget()" (input)="budget.set(text($event))" />
+                  <span class="affix">{{ currency() }}</span>
+                </span>
+                <span class="hint" id="h-budget">The most you will be charged, platform fee included. Creators never see this figure.</span>
+              </label>
+              <fieldset class="field plain">
+                <legend class="label">Currency</legend>
+                <div class="choice-row">
+                  @for (c of currencies; track c) {
+                    <label class="choice"><input type="radio" name="currency" [checked]="currency() === c" (change)="currency.set(c)" />{{ c }}</label>
+                  }
+                </div>
+              </fieldset>
+              <label class="field">
+                <span class="label" id="l-targetCpm">Target CPM</span>
+                <span class="input-affix">
+                  <input class="input num" inputmode="decimal" aria-labelledby="l-targetCpm" aria-describedby="h-targetCpm" [attr.aria-invalid]="wrong().targetCpm" [value]="targetCpm()" (input)="setCpm('target', $event)" />
+                  <span class="affix">{{ currency() }}</span>
+                </span>
+                <span class="hint" id="h-targetCpm">
+                  What you aim to pay per 1,000 views. It sets the rate suggested to creators.
+                  @if (benchmark(); as b) {
+                    Typical here: {{ b | amount: 'always' }}.
+                    <button class="link hint-link" type="button" (click)="useBenchmark()">Use it</button>
+                  }
+                </span>
+              </label>
+              <label class="field">
+                <span class="label" id="l-maxCpm">Maximum CPM</span>
+                <span class="input-affix">
+                  <input class="input num" inputmode="decimal" aria-labelledby="l-maxCpm" aria-describedby="h-maxCpm" [attr.aria-invalid]="wrong().maxCpm" [value]="maxCpm()" (input)="setCpm('max', $event)" />
+                  <span class="affix">{{ currency() }}</span>
+                </span>
+                <span class="hint" id="h-maxCpm">An offer above this can never be accepted. Both prices count views adjusted for engagement, so a very engaged creator may cost up to 20% more per view.</span>
+              </label>
+              <label class="field">
+                <span class="label" id="l-minCreators">Minimum number of creators</span>
+                <input class="input num" inputmode="numeric" aria-labelledby="l-minCreators" aria-describedby="h-minCreators" [attr.aria-invalid]="wrong().minCreators" [value]="minCreators()" (input)="minCreators.set(text($event))" />
+                <span class="hint" id="h-minCreators">No single creator can take more than the budget divided by this number.</span>
+              </label>
+              <fieldset class="field plain">
+                <legend class="label">Creators can make offers for</legend>
+                <div class="choice-row">
+                  @for (w of windows; track w.seconds) {
+                    <label class="choice"><input type="radio" name="window" [checked]="closesIn() === w.seconds" (change)="closesIn.set(w.seconds)" />{{ w.label }}</label>
+                  }
+                  <label class="choice"><input type="radio" name="window" [checked]="closesIn() === 0" (change)="pickDate()" />Pick a date</label>
+                </div>
+                @if (closesIn() === 0) {
+                  <input class="input num deadline" type="datetime-local" aria-label="Offers can be made until" [value]="deadline()" (input)="deadline.set(text($event))" />
+                }
+                <span class="hint">Offers are accepted for you when this time is up. Nobody has to be online.</span>
+              </fieldset>
+            </div>
+          </section>
+
+          <section class="review" aria-labelledby="g-review">
+            <h3 id="g-review">Before you publish</h3>
+            <dl class="kv">
+              <dt>Campaign</dt>
+              <dd>{{ title() || 'No title yet' }}</dd>
+              <dt>Made by</dt>
+              <dd>{{ platformLabel[platform()] }} creators with an audience in {{ marketLabel[market()] }}</dd>
+              @if (terms(); as t) {
+                <dt>Budget</dt>
+                <dd class="num">{{ t.budgetMinor | amount }} {{ t.currency }}</dd>
+                <dt>Target and maximum CPM</dt>
+                <dd class="num">{{ t.targetCpmMinor | amount: 'always' }} and {{ t.maxCpmMinor | amount: 'always' }}</dd>
+                <dt>At least</dt>
+                <dd class="num">{{ t.minCreators }} creator{{ t.minCreators === 1 ? '' : 's' }}</dd>
+              }
+              <dt>{{ closesIn() === 0 ? 'Offers accepted until' : 'Offers accepted for' }}</dt>
+              <dd>{{ windowLabel() }}</dd>
+            </dl>
+            <p class="small muted">
+              Publishing reserves the budget. A campaign cannot be edited or cancelled once it is open, so creators can rely on what they
+              offered on.
+            </p>
+          </section>
+        }
+      }
+
+      @if (submitted() && problems().length > 0) {
+        <div class="notice notice-error problems" role="alert">
+          <ul>
+            @for (problem of problems(); track problem) {
+              <li>{{ problem }}</li>
+            }
+          </ul>
+        </div>
+      }
+      @if (error(); as message) {
+        <p class="notice notice-error problems" role="alert">{{ message }}</p>
+      }
+
+      <div class="actions">
+        @if (step() > 0) {
+          <button class="btn btn-quiet" type="button" (click)="go(step() - 1)">Back</button>
+        } @else {
+          <a class="btn btn-quiet" [routerLink]="['/advertiser', advertiserId(), 'campaigns']">Cancel</a>
+        }
+        <button class="btn" type="submit" [disabled]="busy()">
+          {{ step() < steps.length - 1 ? 'Continue' : busy() ? 'Publishing' : 'Publish campaign' }}
+        </button>
+      </div>
+    </form>
+
+    <aside class="preview card card-pad" aria-label="What these terms would reach">
+      <p class="visually-hidden" role="status">
+        @if (preview(); as p) {
+          {{ p.eligibleCreators }} creators match these terms.
+        }
+      </p>
+      <h2>What this would reach</h2>
+      @if (preview(); as p) {
+        <p class="big num">
+          {{ p.eligibleCreators }} <span class="unit">creator{{ p.eligibleCreators === 1 ? '' : 's' }} match</span>
+        </p>
+        <p class="small muted">
+          of {{ p.creatorsOnPlatformAndMarket }} on {{ platformLabel[platform()] }} with an audience in {{ marketLabel[market()] }}
+        </p>
+
+        @if (blockers().length > 0) {
+          <ul class="blockers small">
+            @for (b of blockers(); track b.text) {
+              <li><span class="num">{{ b.count }}</span> {{ b.text }}</li>
+            }
+          </ul>
+        }
+
+        @if (p.eligibleCreators === 0) {
+          <p class="notice">Nobody would see this campaign. Loosen a requirement.</p>
+        } @else {
+          <hr class="divider" />
+          <p class="label">If every match offered their suggested rate</p>
+          <dl class="kv">
+            <dt>Creators selected</dt>
+            <dd class="num">{{ p.atSuggestedPrices.winners }}</dd>
+            <dt>Expected views</dt>
+            <dd class="num">{{ p.atSuggestedPrices.expectedViews | num }}</dd>
+            <dt>Spend</dt>
+            <dd class="num">{{ p.atSuggestedPrices.spentMinor | money: currency() }}</dd>
+            <dt>Cost per 1,000 views</dt>
+            <dd class="num">{{ p.atSuggestedPrices.blendedCpmMinor | money: currency() : 'always' }}</dd>
+          </dl>
+          @if (p.atSuggestedPrices.belowMinCreators) {
+            <p class="notice">
+              That is fewer than the {{ minCreators() }} creators you asked for. More matches or a larger budget would close the gap.
+            </p>
+          }
+        }
+
+        <hr class="divider" />
+        <dl class="kv">
+          <dt>Most one creator can cost</dt>
+          <dd class="num">{{ p.creatorCapMinor | money: currency() }}</dd>
+          <dt>Platform fee, included in all costs</dt>
+          <dd class="num">{{ p.feeBps / 10000 | percent }}</dd>
+        </dl>
+        <p class="small muted foot">
+          An estimate from creators’ own figures. Real offers will differ, and views are expected, not guaranteed.
+        </p>
+      } @else if (previewFailed()) {
+        <p class="small muted">The preview is not available right now. You can still publish.</p>
+      } @else {
+        <p class="small muted">As you fill in the campaign, this shows how many creators match and how far the budget goes.</p>
+      }
+    </aside>
+  </div>
+</div>

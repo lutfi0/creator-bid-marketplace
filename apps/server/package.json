@@ -1,0 +1,35 @@
+{
+  "name": "@bidbrief/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Application server: HTTP API for campaigns, matching and bidding, plus live updates over WebSocket.",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "setup": "tsx src/setup.ts",
+    "migrate": "tsx src/setup.ts",
+    "seed": "tsx src/setup.ts --seed",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@bidbrief/domain": "*",
+    "@bidbrief/infra": "*",
+    "@fastify/multipart": "^10.1.9",
+    "@fastify/websocket": "^11.3.7",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.11.0",
+    "@types/ws": "^8.18.2",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
+  }
+}

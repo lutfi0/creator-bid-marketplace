@@ -1,0 +1,15 @@
+BidBrief is starting.
+
+Open it:
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "bidbrief.name" . }}-web 8080:80
+  then visit http://localhost:8080
+
+The closing job:
+  kubectl get cronjob -n {{ .Release.Namespace }} {{ include "bidbrief.name" . }}-close-campaigns
+  kubectl logs -n {{ .Release.Namespace }} -l app.kubernetes.io/component=worker --tail=20
+
+Run it once by hand:
+  kubectl create job -n {{ .Release.Namespace }} --from=cronjob/{{ include "bidbrief.name" . }}-close-campaigns close-now
+
+Pause it:
+  helm upgrade {{ .Release.Name }} <chart> -n {{ .Release.Namespace }} --reuse-values --set worker.suspend=true

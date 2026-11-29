@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Types, rules, and the closing job against a real Postgres.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        # The same image docker compose uses: the creator search needs the vector extension.
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: bidbrief
+          POSTGRES_PASSWORD: bidbrief
+          POSTGRES_DB: bidbrief
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U bidbrief"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://bidbrief:bidbrief@localhost:5432/bidbrief_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Type-check
+        run: npm run typecheck
+      - name: Rules (unit tests)
+        run: npm run test:unit
+      - name: Server and closing job (integration tests)
+        run: npm run test:integration
+      - name: Simulated payment provider
+        run: npm run test -w @bidbrief/paysim
+      - name: Web (unit tests and production build)
+        run: |
+          npm run test -w @bidbrief/web
+          npm run build -w @bidbrief/web
+
+  # The same images docker compose and the Helm chart use. Built, not pushed.
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        include:
+          - { name: server, file: deploy/docker/Dockerfile, target: server }
+          - { name: worker, file: deploy/docker/Dockerfile, target: worker }
+          - { name: paysim, file: deploy/docker/Dockerfile, target: paysim }
+          - { name: web, file: deploy/docker/Dockerfile.web, target: "" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          push: false
+          tags: bidbrief-${{ matrix.name }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,scope=${{ matrix.name }},mode=max
+
+  # A machine that has never seen the project: clone, start it with the double-click file, and walk
+  # the whole loop in a browser.
+  fresh-start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and start, as a person who just cloned it would
+        run: BIDBRIEF_NO_BROWSER=1 ./start.command
+      - name: It answers
+        run: |
+          curl --fail --silent http://localhost:8080/api/health
+          curl --fail --silent --output /dev/null http://localhost:8080/start
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: The whole loop in a browser
+        run: |
+          cd e2e
+          npm ci
+          node loop.mjs
+      - name: Logs, if something failed
+        if: failure()
+        run: docker compose logs --tail 200
+
+  chart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: azure/setup-helm@v4
+      - run: helm lint deploy/helm/bidbrief
+      - name: Render with defaults and with external services
+        run: |
+          helm template bidbrief deploy/helm/bidbrief > /dev/null
+          helm template bidbrief deploy/helm/bidbrief \
+            --set postgres.bundled=false --set postgres.externalUrlSecret=db \
+            --set ledger.bundled=false --set ledger.url=http://ledger:3068 \
+            --set ingress.enabled=true > /dev/null

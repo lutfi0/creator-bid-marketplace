@@ -1,0 +1,83 @@
+{{- if .Values.postgres.bundled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "bidbrief.name" . }}-postgres-init
+  labels: {{- include "bidbrief.labels" . | nindent 4 }}
+data:
+  01-ledger-database.sql: |
+    CREATE DATABASE ledger;
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "bidbrief.name" . }}-postgres
+  labels: {{- include "bidbrief.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector:
+    {{- include "bidbrief.selector" . | nindent 4 }}
+    app.kubernetes.io/component: postgres
+  ports:
+    - name: postgres
+      port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "bidbrief.name" . }}-postgres
+  labels: {{- include "bidbrief.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "bidbrief.name" . }}-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "bidbrief.selector" . | nindent 6 }}
+      app.kubernetes.io/component: postgres
+  template:
+    metadata:
+      labels:
+        {{- include "bidbrief.labels" . | nindent 8 }}
+        app.kubernetes.io/component: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image }}
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: bidbrief
+            - name: POSTGRES_DB
+              value: bidbrief
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "bidbrief.name" . }}-database
+                  key: POSTGRES_PASSWORD
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "bidbrief", "-d", "ledger"]
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+      volumes:
+        - name: init
+          configMap:
+            name: {{ include "bidbrief.name" . }}-postgres-init
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.postgres.storage }}
+{{- end }}

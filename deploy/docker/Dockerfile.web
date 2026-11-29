@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1
+#
+# The Angular app, built to static files and served by nginx. nginx also forwards /api, including
+# the WebSocket, to the application server, so the browser talks to one origin.
+
+ARG NODE_VERSION=24
+
+FROM node:${NODE_VERSION}-alpine AS build
+WORKDIR /repo
+COPY package.json package-lock.json ./
+COPY packages/domain/package.json packages/domain/
+COPY packages/infra/package.json packages/infra/
+COPY apps/server/package.json apps/server/
+COPY apps/worker/package.json apps/worker/
+COPY apps/paysim/package.json apps/paysim/
+COPY apps/web/package.json apps/web/
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci -w @bidbrief/web --include-workspace-root
+# The app imports the pricing rules from the domain package as source.
+COPY packages/domain packages/domain
+COPY apps/web apps/web
+RUN npm run build -w @bidbrief/web
+
+FROM nginxinc/nginx-unprivileged:1.29-alpine
+# Where /api goes. Set API_UPSTREAM to the server's host and port.
+ENV API_UPSTREAM=server:3000
+# Where /psp goes: the payment provider the browser sends card details to.
+ENV PAYSIM_UPSTREAM=paysim:4242
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+COPY deploy/docker/nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /repo/apps/web/dist/web/browser /usr/share/nginx/html
+EXPOSE 8080

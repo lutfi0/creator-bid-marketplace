@@ -1,0 +1,122 @@
+<header class="bar">
+  <a class="brand" routerLink="/" aria-label="BidBrief, home"><ui-logo /></a>
+  <nav aria-label="Sections">
+    <a href="#how">How it works</a>
+    <a href="#creators">For creators</a>
+    <a href="#brands">For brands</a>
+  </nav>
+  <div class="bar-actions">
+    <ui-theme-toggle />
+    @if (returning(); as r) {
+      <a class="plain" [routerLink]="r.link">Continue as {{ r.name }}</a>
+    } @else {
+      <a class="plain" routerLink="/start">Choose who to be</a>
+    }
+    <a class="btn btn-small" routerLink="/start">Get started</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="switch" role="group" aria-label="Show this page for">
+        <button type="button" [attr.aria-pressed]="side() === 'creator'" (click)="side.set('creator')">I’m a creator</button>
+        <button type="button" [attr.aria-pressed]="side() === 'brand'" (click)="side.set('brand')">I’m a brand</button>
+      </div>
+      <h1>{{ hero().title }}</h1>
+      <p class="hero-lede">{{ hero().lede }}</p>
+      <div class="hero-actions">
+        <a class="btn btn-large" [routerLink]="hero().link">{{ hero().action }}</a>
+        <a class="btn btn-quiet btn-large" routerLink="/start">Look around first</a>
+      </div>
+    </div>
+
+    <!-- One picture per side. Tracked by side, so the film and the two notes arrive anew on a switch. -->
+    @for (view of [hero()]; track view.film) {
+      <div class="stage" [class.brand-stage]="side() === 'brand'">
+        <!-- Silent and decorative. It stays on its first picture for anyone who asks for less motion. -->
+        <video
+          class="hero-film"
+          [muted]="true"
+          [autoplay]="moving"
+          [loop]="true"
+          playsinline
+          disablepictureinpicture
+          preload="metadata"
+          [poster]="view.film + '.jpg'"
+          [src]="view.film + '.mp4'"
+          [attr.aria-label]="view.filmLabel"
+        ></video>
+        <p class="float note"><span>{{ view.note.label }}</span><strong class="num">{{ view.note.value }}</strong></p>
+        <p class="float result"><span>{{ view.result.label }}</span><strong class="num">{{ view.result.value }}</strong></p>
+      </div>
+    }
+  </section>
+
+  <section id="how" class="block">
+    <h2 class="block-title">How it works</h2>
+    <p class="block-lede">From brief to payout in four steps. No haggling, and nobody has to be online at the end.</p>
+    <app-how-film />
+  </section>
+
+  <section id="creators" class="side creators">
+    <div class="side-copy">
+      <p class="eyebrow">For creators</p>
+      <h2>Know your worth before you say yes</h2>
+      <ul class="points">
+        <li><strong>Only campaigns that fit you</strong><span>Matched to your platform, audience and genres.</span></li>
+        <li><strong>A rate worked out for you</strong><span>From your own posts, with the working shown.</span></li>
+        <li><strong>No race and no fee</strong><span>Offers are private, you can change yours until closing, and you are paid what you offered.</span></li>
+      </ul>
+      <a class="btn btn-large on-apricot" routerLink="/join/creator">Make your profile</a>
+    </div>
+    <div class="try">
+      <p class="try-title">Try it: you are Mila, 128K followers</p>
+      <app-try-rate />
+    </div>
+  </section>
+
+  <section id="brands" class="side brands">
+    <div class="side-copy">
+      <p class="eyebrow">For brands</p>
+      <h2>Reach several creators, not one gamble</h2>
+      <ul class="points">
+        <li><strong>See who matches as you write</strong><span>And what stops the rest, before you publish.</span></li>
+        <li><strong>See how real an audience is</strong><span>A score beside every offer, with what was counted.</span></li>
+        <li><strong>Picked for you at the deadline</strong><span>Best value first, never over budget. What is left comes back.</span></li>
+      </ul>
+      <a class="brio-card" routerLink="/start">
+        <img src="/img/brio/brio-search.png?v=2" alt="" width="96" height="96" />
+        <span>
+          <strong>Meet Brio, your AI scout</strong>
+          <span>Ask for “rising beauty creators in Germany”. Brio finds, compares and drafts. Sending and spending stay with you.</span>
+        </span>
+      </a>
+      <a class="btn btn-large on-night" routerLink="/join/brand">Post a brief</a>
+    </div>
+    <div class="try">
+      <p class="try-title">Try it: a serum launch in Germany</p>
+      <app-try-budget />
+    </div>
+  </section>
+</main>
+
+<ui-brand-rule variant="strip" class="between" />
+
+<section class="closing" aria-label="Get started">
+  <ui-watermark [size]="300" />
+  <div class="closing-inner">
+    <ui-mark [size]="30" tone="duo" />
+    <h2>The brief meets the offer.</h2>
+    <p>Which side are you on?</p>
+    <div class="closing-actions">
+      <a class="btn btn-large closing-btn" routerLink="/join/creator">I’m a creator</a>
+      <a class="btn btn-large closing-btn second" routerLink="/join/brand">I’m a brand</a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot small muted">
+  <ui-logo [size]="14" />
+  <span>A demo marketplace with invented data and generated pictures and video. Payments and profile figures are simulated.</span>
+</footer>

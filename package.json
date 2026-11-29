@@ -1,0 +1,37 @@
+{
+  "name": "creator-bid-marketplace",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Two-sided creator marketplace: campaigns, matching, bidding and scheduled closing",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/bidbrief.mjs up",
+    "stop": "node scripts/bidbrief.mjs stop",
+    "dev": "node scripts/bidbrief.mjs dev",
+    "doctor": "node scripts/bidbrief.mjs doctor",
+    "status": "node scripts/bidbrief.mjs status",
+    "logs": "node scripts/bidbrief.mjs logs",
+    "check": "node scripts/bidbrief.mjs check",
+    "reset": "node scripts/bidbrief.mjs reset",
+    "dev:server": "npm run dev -w @bidbrief/server",
+    "dev:worker": "npm run dev -w @bidbrief/worker",
+    "dev:web": "npm run start -w @bidbrief/web",
+    "migrate": "npm run migrate -w @bidbrief/server",
+    "seed": "npm run seed -w @bidbrief/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:unit": "npm run test -w @bidbrief/domain",
+    "test:integration": "npm run test -w @bidbrief/server -w @bidbrief/worker",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.0"
+  }
+}

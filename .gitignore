@@ -1,0 +1,34 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-*/
+*.tsbuildinfo
+.angular/
+coverage/
+*.log
+
+# Local settings. They can hold an API key: never commit them. .env.example is the template.
+.env
+.env.*
+!.env.example
+
+# Operating system and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Packages and test output
+*.tgz
+test-results/
+playwright-report/
+
+# Videos uploaded while running the server outside Docker, and the payment simulator's state.
+uploads/
+paysim-state.json
+*.local.json
+
+# Browser run: screenshots
+e2e/out/

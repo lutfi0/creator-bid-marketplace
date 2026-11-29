@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.webp binary
+*.gif binary
+# The double-click files, each with the line endings its system expects.
+*.cmd text eol=crlf
+*.command text eol=lf

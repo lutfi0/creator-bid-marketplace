@@ -1,0 +1,27 @@
+{
+  "name": "@bidbrief/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Scheduled job: closes campaigns whose bidding deadline has passed and books the money.",
+  "scripts": {
+    "dev": "tsx src/main.ts --every 15",
+    "once": "tsx src/main.ts",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bidbrief/domain": "*",
+    "@bidbrief/infra": "*",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.11.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
+  }
+}

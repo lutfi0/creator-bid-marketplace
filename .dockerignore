@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.angular
+.git
+.github
+deploy/helm
+*.md
+e2e
+motion

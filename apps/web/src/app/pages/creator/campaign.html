@@ -1,0 +1,292 @@
+<div class="page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a [routerLink]="['/creator', creatorId(), 'discover']">Discover</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ campaign()?.title ?? 'Campaign' }}</span>
+  </nav>
+
+  @if (loadError(); as problem) {
+    <div class="card empty">
+      <h1 class="as-h3">{{ problem.missing ? 'This campaign is not available to you' : 'This page could not be loaded' }}</h1>
+      <p>{{ problem.missing ? 'It may have closed, or it no longer fits your profile.' : problem.message }}</p>
+      <a class="btn" [routerLink]="['/creator', creatorId(), 'discover']">Back to Discover</a>
+    </div>
+  } @else if (campaign(); as c) {
+    <header class="head">
+      <a class="brand-link" [routerLink]="['/creator', creatorId(), 'brands', c.advertiserId]" [attr.aria-label]="c.advertiserName">
+        <ui-avatar [name]="c.advertiserName" [src]="session.brandLogo(c.advertiserId)" kind="brand" size="large" />
+      </a>
+      <div class="head-text">
+        <p class="secondary"><a class="brand-name" [routerLink]="['/creator', creatorId(), 'brands', c.advertiserId]">{{ c.advertiserName }}</a></p>
+        <h1>{{ c.title }}</h1>
+        <div class="chips">
+          <span class="chip chip-info">{{ typeLabel[c.type] }}</span>
+          <span class="chip">{{ platformLabel[c.platform] }}</span>
+          <span class="chip">{{ marketLabel[c.market] }}</span>
+          @if (open()) {
+            <span class="chip"><ui-closes [deadline]="c.biddingDeadline" /></span>
+          } @else {
+            <span class="chip">Closed {{ c.closedAt | date }}</span>
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="main">
+        <section class="card card-pad" aria-labelledby="brief-title">
+          <h2 id="brief-title">The brief</h2>
+          <p class="brief">{{ c.brief }}</p>
+          <dl class="kv facts">
+            <dt>What you make</dt>
+            <dd>One {{ platformLabel[c.platform] }} video on your own account</dd>
+            <dt>Who it is for</dt>
+            <dd>An audience in {{ marketLabel[c.market] }}</dd>
+            <dt>How many creators</dt>
+            <dd>{{ c.direct ? 'Only you' : 'Selected from the offers; one video each' }}</dd>
+          </dl>
+        </section>
+
+        <section class="card card-pad" aria-labelledby="steps-title">
+          <h2 id="steps-title">What happens next</h2>
+          <ol class="timeline">
+            @if (c.direct) {
+              <li class="done">
+                <strong>You agreed on a fee</strong>
+                <span class="small muted">{{ c.advertiserName }} asked you directly. There was no bidding round.</span>
+              </li>
+            } @else {
+              <li [class.done]="!!c.ownBid || !open()">
+                <strong>You name your rate</strong>
+                <span class="small muted">Sealed: brands compare offers, creators never see each other’s.</span>
+              </li>
+              <li [class.done]="!open()">
+                <strong>{{ open() ? 'Bidding closes' : 'Bidding closed' }} {{ c.biddingDeadline | date }}</strong>
+                <span class="small muted">Offers are accepted from the lowest cost per view until the budget is used. Nobody has to be online.</span>
+              </li>
+            }
+            <li [class.done]="!!c.ownBid?.delivery">
+              <strong>{{ c.ownBid?.status === 'won' ? 'You deliver the video' : 'If your offer is accepted, you deliver the video' }}</strong>
+              <span class="small muted">Upload the cut. The brand approves it or asks once for a change, then you post it and send the link.</span>
+            </li>
+            <li [class.done]="!!c.ownBid?.delivery">
+              <strong>You are paid what you offered</strong>
+              <span class="small muted">Net, excluding tax. The platform fee is paid by the brand on top.</span>
+            </li>
+          </ol>
+        </section>
+
+        <section class="card card-pad" aria-labelledby="why-title">
+          <div class="card-title">
+            <h2 id="why-title">Why this fits you</h2>
+            <span class="num secondary">{{ c.match.score }} of 100</span>
+          </div>
+          <p class="small secondary why">{{ reason() }}</p>
+          <ul class="score-lines">
+            @for (line of c.match.lines; track line.part) {
+              <li>
+                <span>{{ partLabel[line.part] }}</span>
+                <span class="meter" aria-hidden="true"><span [style.width.%]="(line.points / line.max) * 100"></span></span>
+                <span class="num muted">{{ line.points }} / {{ line.max }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <aside class="panel" [class.decided]="!open()">
+        <!-- Confirmations sit next to the button that caused them, so they are seen on a phone. -->
+        @if (notice(); as message) {
+          <p class="notice notice-plain banner" role="status">
+            <span>{{ message }}</span>
+            <button class="link" type="button" (click)="notice.set(null)">Dismiss</button>
+          </p>
+        }
+        @if (open()) {
+          <form class="card card-pad" (submit)="send($event)" novalidate>
+            <h2>{{ c.ownBid ? 'Your offer' : 'Make an offer' }}</h2>
+            <p class="small muted intro">
+              A fixed fee for one video: you are paid this however many views it gets. There is no rush: you can change it until bidding closes, and being early only matters
+              in an exact tie.
+            </p>
+
+            <p class="range-title">
+              Suggested for you
+              <span class="num">{{ c.quote.rangeLowMinor | amount }} to {{ c.quote.rangeHighMinor | amount }} {{ c.currency }}</span>
+            </p>
+            <ui-range-bar [low]="c.quote.rangeLowMinor" [high]="c.quote.rangeHighMinor" [ceiling]="c.quote.ceilingMinor" [bid]="amountMinor()" [currency]="c.currency" />
+
+            <details class="how small">
+              <summary>How this range is worked out</summary>
+              <dl class="kv">
+                <dt>Your views per post in {{ marketLabel[c.market] }}</dt>
+                <dd class="num">{{ c.quote.expectedViews | num }}</dd>
+                <dt>Engagement factor</dt>
+                <dd class="num">× {{ c.quote.qualityFactor.toFixed(2) }}</dd>
+                <dt>The brand’s target per 1,000 views</dt>
+                <dd class="num">{{ c.targetCpmMinor | money: c.currency : 'always' }}</dd>
+                <dt>Platform fee, paid by the brand</dt>
+                <dd class="num">{{ c.feeBps / 10000 | percent }}</dd>
+              </dl>
+              <p class="muted">
+                The engagement factor compares your engagement with the median for creators of your size
+                ({{ c.quote.tierMedianEngagement | percent }}) and stays between 0.80 and 1.20; figures you typed yourself never push it above 1.
+                @if (c.quote.suggestedMinor < c.quote.ceilingMinor) {
+                  At {{ c.quote.suggestedMinor | money: c.currency : 'always' }} you meet the brand’s target exactly.
+                } @else {
+                  Your maximum is at or below the brand’s target, so the range ends there.
+                }
+                @if (c.quote.ceilingReason === 'creator_cap') {
+                  The most you can be paid here is set by the campaign’s limit per creator: it spreads its spend over several
+                  creators.
+                } @else {
+                  The most you can be paid here follows from the highest cost per 1,000 views the brand accepts.
+                }
+              </p>
+            </details>
+
+            <label class="field offer-field">
+              <span class="label">Your rate</span>
+              <span class="input-affix">
+                <input
+                  class="input offer-input num"
+                  name="amount"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [value]="amountText()"
+                  (input)="typed($event)"
+                  [attr.aria-invalid]="evaluation() ? !evaluation()!.acceptable : true"
+                  aria-describedby="offer-feedback"
+                />
+                <span class="affix">{{ c.currency }}</span>
+              </span>
+            </label>
+
+            <div id="offer-feedback" class="feedback" aria-live="polite">
+              @if (evaluation(); as e) {
+                @switch (e.verdict) {
+                  @case ('at_or_below_target') {
+                    <p class="verdict"><span class="mark good" aria-hidden="true">✓</span> At or under the brand’s target</p>
+                    <p class="small muted">
+                      {{ cpm(e, c.targetCpmMinor) | amount: 'always' }} {{ c.currency }} per 1,000 views, target
+                      {{ c.targetCpmMinor | amount: 'always' }}. Lower costs per view are accepted first, for as long as the budget lasts.
+                    </p>
+                  }
+                  @case ('above_target') {
+                    <p class="verdict"><span class="mark warn" aria-hidden="true">!</span> Above the brand’s target</p>
+                    <p class="small muted">
+                      {{ cpm(e, c.targetCpmMinor) | amount: 'always' }} {{ c.currency }} per 1,000 views, target
+                      {{ c.targetCpmMinor | amount: 'always' }}. Accepted only if budget is left after lower-cost offers.
+                    </p>
+                  }
+                  @case ('below_minimum') {
+                    <p class="verdict error-text"><span class="mark bad" aria-hidden="true">×</span> The smallest offer is 1 {{ c.currency }}</p>
+                  }
+                  @default {
+                    <p class="verdict error-text"><span class="mark bad" aria-hidden="true">×</span> More than this campaign can pay you</p>
+                    <p class="small muted">The most it can pay you is {{ c.quote.ceilingMinor | money: c.currency }}.</p>
+                  }
+                }
+              } @else {
+                <p class="verdict error-text"><span class="mark bad" aria-hidden="true">×</span> Enter an amount, for example 420 or 420.50</p>
+              }
+            </div>
+
+            @if (converted(); as conv) {
+              <p class="small muted net">About {{ conv.minor | money: conv.currency }} at an indicative rate.</p>
+            }
+
+            @if (offerError(); as message) {
+              <p class="notice notice-error" role="alert">{{ message }}</p>
+            }
+
+            <button class="btn btn-block" type="submit" [disabled]="busy() || !evaluation()?.acceptable || unchanged()">
+              @if (busy()) {
+                Sending
+              } @else if (c.ownBid) {
+                {{ unchanged() ? 'Offer sent' : 'Update offer' }}
+              } @else {
+                Send offer
+              }
+            </button>
+
+            @if (c.ownBid) {
+              <p class="after small muted">
+                Sent {{ c.ownBid.placedAt | date }}.
+                @if (confirmingWithdraw()) {
+                  Take your offer back?
+                  <button class="link" type="button" [disabled]="busy()" (click)="withdraw()">Yes, withdraw it</button>
+                  <button class="link" type="button" (click)="confirmingWithdraw.set(false)">Keep it</button>
+                } @else {
+                  <button class="link" type="button" [disabled]="busy()" (click)="confirmingWithdraw.set(true)">Withdraw offer</button>
+                }
+              </p>
+            }
+          </form>
+        } @else if (c.ownBid; as bid) {
+          <div class="card card-pad">
+            @if (bid.status === 'won') {
+              <span class="chip chip-good">Offer accepted</span>
+              <h2 class="result-title">You earn <span class="num">{{ bid.amountMinor | money: c.currency }}</span></h2>
+              <p class="secondary">
+                @if (c.direct) {
+                  You and {{ c.advertiserName }} agreed on this directly.
+                } @else {
+                  {{ c.advertiserName }} accepted your offer. It ranked {{ bid.rank }} of {{ bid.decidedBids }} by cost per 1,000 views.
+                }
+              </p>
+
+              <hr class="divider" />
+
+              @if (bid.deliveryStage; as stage) {
+                <h3>{{ deliveryWords(stage).label }}</h3>
+                <p class="small muted delivered">
+                  @switch (stage) {
+                    @case ('awaiting_upload') {
+                      Upload your cut for {{ c.advertiserName }}’s review, by {{ bid.deliverBy | date }}. You post it once it is approved.
+                    }
+                    @case ('in_review') {
+                      Version {{ bid.deliveryVersion }} is with {{ c.advertiserName }}. Do not post it yet.
+                    }
+                    @case ('revision_requested') {
+                      {{ c.advertiserName }} asked for a change. Send version 2: it is the only round.
+                    }
+                    @case ('approved') {
+                      Post the approved version and send the link. That releases your payout.
+                    }
+                    @default {
+                      Posted {{ bid.delivery?.deliveredAt | date }}. Your payout is released.
+                    }
+                  }
+                </p>
+                <a class="btn btn-block submit" [class.btn-quiet]="!deliveryWords(stage).yours" [routerLink]="['/creator', creatorId(), 'discover', c.id, 'delivery']">
+                  {{ deliveryWords(stage).yours ? 'Open the delivery' : 'See the delivery' }}
+                </a>
+                <p class="small muted after">
+                  {{ bid.payout === 'released' ? 'Payments are simulated in this demo.' : 'Your ' + (bid.amountMinor | money: c.currency) + ' is held until the approved video is posted.' }}
+                </p>
+              }
+            } @else {
+              <span class="chip">Not selected</span>
+              <h2 class="result-title">This one went to other creators</h2>
+              <p class="secondary">
+                {{ bid.lossReason ? lossReason[bid.lossReason] : 'Other offers were chosen' }}. Your offer of
+                <span class="num">{{ bid.amountMinor | money: c.currency }}</span> ranked {{ bid.rank }} of {{ bid.decidedBids }}.
+              </p>
+              <p class="small muted after">
+                It came to {{ bid.adjustedCpm | amount: 'always' }} {{ c.currency }} per 1,000 views against a target of
+                {{ c.targetCpmMinor | amount: 'always' }}. A lower rate ranks higher.
+              </p>
+              <a class="btn btn-quiet btn-block submit" [routerLink]="['/creator', creatorId(), 'discover']">Find another campaign</a>
+            }
+          </div>
+        }
+      </aside>
+    </div>
+  } @else {
+    <div aria-busy="true">
+      <div class="skeleton" style="height: 96px; margin-bottom: 20px"></div>
+      <div class="skeleton" style="height: 420px"></div>
+    </div>
+  }
+</div>

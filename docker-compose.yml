@@ -1,0 +1,156 @@
+# One command starts everything: docker compose up --build
+# Then open http://localhost:8080
+#
+# The credentials below are for local runs only.
+
+name: bidbrief
+
+x-app-env: &app-env
+  DATABASE_URL: postgresql://bidbrief:bidbrief@postgres:5432/bidbrief
+  LEDGER_URL: http://ledger:3068
+  LEDGER_NAME: bidbrief
+  LOG_LEVEL: info
+  # The demo shortcuts on the checkout: "skip payment" and a simulated IP country. Production
+  # sets this to "false". There is no sign-in: do not expose this stack to people you do not trust.
+  DEMO_ACCESS: "${DEMO_ACCESS:-true}"
+  # The payment provider is simulated (apps/paysim). The secrets below are for local runs only.
+  PAYSIM_URL: http://paysim:4242
+  PAYSIM_API_KEY: sk_test_bidbrief
+  PAYMENT_WEBHOOK_SECRET: whsec_local_only
+  # Days a brand has to review an uploaded video before the worker approves it for them.
+  REVIEW_AUTO_APPROVE_DAYS: "${REVIEW_AUTO_APPROVE_DAYS:-5}"
+  # Brio, the assistant for brands. Without a key it runs on a rule-based engine and says so on its
+  # page. Set ASSISTANT_API_KEY in your shell or a .env file to give it its language model.
+  ASSISTANT_API_KEY: "${ASSISTANT_API_KEY:-}"
+  ASSISTANT_MODEL: "${ASSISTANT_MODEL:-}"
+  # Set this to use a provider that speaks the OpenAI format (OpenRouter, NVIDIA, a local model)
+  # in place of the Claude API. ASSISTANT_MODEL is then that provider's model id.
+  ASSISTANT_BASE_URL: "${ASSISTANT_BASE_URL:-}"
+  ASSISTANT_MONTHLY_REQUESTS: "${ASSISTANT_MONTHLY_REQUESTS:-200}"
+  # Days between the watchlist reports the worker writes for each brand.
+  REPORT_INTERVAL_DAYS: "${REPORT_INTERVAL_DAYS:-7}"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: bidbrief
+      POSTGRES_PASSWORD: bidbrief
+      POSTGRES_DB: bidbrief
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      # Over TCP, as the others connect. While a new database is being set up, Postgres answers on its
+      # local socket only: asked there, it would look ready before anything else can reach it.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U bidbrief -d ledger"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  ledger:
+    image: ghcr.io/formancehq/ledger:v2.4.18
+    command: serve
+    environment:
+      POSTGRES_URI: postgresql://bidbrief:bidbrief@postgres:5432/ledger?sslmode=disable
+      AUTO_UPGRADE: "true"
+      BIND: 0.0.0.0:3068
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${LEDGER_PORT:-3068}:3068"
+
+  # Runs once and exits: schema migrations, then demo data if the database is empty.
+  setup:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      target: server
+    command: ["node", "dist/setup.js"]
+    environment:
+      <<: *app-env
+      SEED_DEMO_DATA: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  server:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      target: server
+    environment:
+      <<: *app-env
+      PORT: "3000"
+      # The web container in front adds the visitor's address; the server believes that one step.
+      TRUSTED_PROXY_HOPS: "${TRUSTED_PROXY_HOPS:-1}"
+      # Uploaded videos are plain files in this directory, kept in the "uploads" volume.
+      UPLOAD_DIR: /data/uploads
+      UPLOAD_MAX_MB: "${UPLOAD_MAX_MB:-200}"
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      ledger:
+        condition: service_started
+    ports:
+      - "${SERVER_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # A stand-in for a payment provider: intents, test cards, a bank approval step, refunds and
+  # signed webhooks. No card is charged. The browser reaches it through the web server at /psp.
+  paysim:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      target: paysim
+    environment:
+      PAYSIM_API_KEY: sk_test_bidbrief
+      # Where results are reported. Override it when the server runs outside Docker (see .env.example).
+      PAYMENT_WEBHOOK_URL: "${PAYSIM_WEBHOOK_URL:-http://server:3000/api/webhooks/payments}"
+      PAYMENT_WEBHOOK_SECRET: whsec_local_only
+    volumes:
+      - paysim:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${PAYSIM_PORT:-4242}:4242"
+
+  # In Kubernetes this is a CronJob that runs once and exits (see deploy/helm). Compose has no
+  # cron, so the same program is started in interval mode here.
+  worker:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      target: worker
+    command: ["node", "dist/main.js", "--every", "${WORKER_INTERVAL_SECONDS:-30}"]
+    environment:
+      <<: *app-env
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      ledger:
+        condition: service_started
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.web
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+
+volumes:
+  pgdata:
+  uploads:
+  paysim:

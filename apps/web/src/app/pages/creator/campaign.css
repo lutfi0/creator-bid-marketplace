@@ -1,0 +1,309 @@
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.head-text h1 {
+  margin: 2px 0 12px;
+  font-size: clamp(26px, 3.4vw, 34px);
+}
+
+.banner {
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.main {
+  display: grid;
+  gap: 16px;
+}
+
+.main h2 {
+  margin-bottom: 10px;
+}
+
+.brief {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.facts {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* What happens next */
+
+.timeline {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.timeline li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-left: 40px;
+  counter-increment: step;
+}
+
+.timeline li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.timeline li.done::before {
+  content: '✓';
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--on-lime);
+  font-weight: 700;
+}
+
+.timeline li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 30px;
+  bottom: -12px;
+  width: 1px;
+  background: var(--line);
+}
+
+.timeline strong {
+  font-weight: 600;
+}
+
+.why {
+  margin-bottom: 14px;
+}
+
+.score-lines {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.score-lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 56px;
+  align-items: center;
+  gap: 12px;
+}
+
+.score-lines .num {
+  text-align: right;
+  font-size: 13px;
+}
+
+.meter {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fill);
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ink);
+}
+
+/* Offer panel */
+
+.panel {
+  position: sticky;
+  top: 84px;
+}
+
+.intro {
+  margin: 6px 0 18px;
+}
+
+.range-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.range-title .num {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.how {
+  margin: 4px 0 18px;
+}
+
+.how summary {
+  color: var(--ink-2);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.how summary:hover {
+  color: var(--ink);
+}
+
+.how .kv {
+  margin: 12px 0 10px;
+  font-size: 13px;
+}
+
+.offer-input {
+  min-height: 56px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.offer-field .affix {
+  font-size: 15px;
+}
+
+.feedback {
+  min-height: 58px;
+  margin: 12px 0 4px;
+}
+
+.verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.verdict + .small {
+  padding-left: 26px;
+}
+
+.mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mark.good {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+
+.mark.warn {
+  background: var(--apricot);
+  color: var(--on-apricot);
+}
+
+.mark.bad {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.net {
+  margin-bottom: 12px;
+}
+
+.panel .notice {
+  margin-bottom: 12px;
+}
+
+.after {
+  margin-top: 12px;
+}
+
+.result-title {
+  margin: 12px 0 8px;
+}
+
+.delivered {
+  margin: 4px 0 14px;
+}
+
+.submit {
+  margin-top: 14px;
+}
+
+.empty .btn {
+  margin-top: 16px;
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .head ui-avatar {
+    display: none;
+  }
+}
+
+.brand-link {
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--radius-card);
+}
+
+.brand-name {
+  text-decoration: none;
+}
+
+.brand-name:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* On a narrow screen a result, and the video step that comes with it, goes above the brief. */
+@media (max-width: 1000px) {
+  .panel.decided {
+    order: -1;
+  }
+}

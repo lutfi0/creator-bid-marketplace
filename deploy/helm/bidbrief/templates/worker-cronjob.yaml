@@ -1,0 +1,36 @@
+# The closing job. One run closes every campaign whose deadline has passed, then sends pending
+# money movements to the ledger. It is safe to run again, to run late and to run twice at once,
+# so the settings below are about tidiness, not about correctness.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "bidbrief.name" . }}-close-campaigns
+  labels: {{- include "bidbrief.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.worker.schedule | quote }}
+  suspend: {{ .Values.worker.suspend }}
+  concurrencyPolicy: {{ .Values.worker.concurrencyPolicy }}
+  startingDeadlineSeconds: 60
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      # A failed run is not retried: the next scheduled run does the same work a minute later.
+      backoffLimit: 0
+      activeDeadlineSeconds: {{ .Values.worker.activeDeadlineSeconds }}
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels:
+            {{- include "bidbrief.labels" . | nindent 12 }}
+            app.kubernetes.io/component: worker
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: close-campaigns
+              image: "{{ .Values.image.worker }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              env:
+                {{- include "bidbrief.appEnv" . | nindent 16 }}
+              resources: {{- toYaml .Values.worker.resources | nindent 16 }}
+              securityContext: {{- include "bidbrief.containerSecurity" . | nindent 16 }}

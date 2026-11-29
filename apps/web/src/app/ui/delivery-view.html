@@ -1,0 +1,283 @@
+<div class="page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a [routerLink]="back()">{{ delivery()?.campaign?.title ?? 'Campaign' }}</a>
+    <span aria-hidden="true">/</span>
+    <span>Delivery</span>
+  </nav>
+
+  @if (loadError(); as message) {
+    <div class="card empty">
+      <h1 class="as-h3">{{ message === 'missing' ? 'There is no delivery here' : 'This page could not be loaded' }}</h1>
+      <p>{{ message === 'missing' ? 'A delivery starts when an offer is accepted. This one was not, or it is not yours.' : message }}</p>
+      <a class="btn" style="margin-top: 16px" [routerLink]="back()">Back to the campaign</a>
+    </div>
+  } @else if (delivery(); as d) {
+    <header class="head">
+      @if (side() === 'creator') {
+        <ui-avatar [name]="d.campaign.advertiserName" [src]="session.brandLogo(d.campaign.advertiserId)" kind="brand" size="large" />
+      } @else {
+        <ui-avatar [name]="d.creator.displayName" [src]="session.creatorPhoto(d.creator.id)" size="large" />
+      }
+      <div class="head-text">
+        <p class="secondary">
+          {{ side() === 'creator' ? d.campaign.advertiserName : d.creator.displayName + ' · @' + d.creator.handle }}
+        </p>
+        <h1>{{ d.campaign.title }}</h1>
+        <div class="chips">
+          <span class="chip" [class.chip-info]="words().tone === 'info'" [class.chip-good]="words().tone === 'good'">{{ words().label }}</span>
+          <span class="chip">{{ platformLabel[d.campaign.platform] }}</span>
+          <span class="chip num">{{ side() === 'creator' ? 'You earn' : 'Their rate' }} {{ d.amountMinor | money: d.campaign.currency }}</span>
+        </div>
+      </div>
+    </header>
+
+    <ol class="tracker" aria-label="Progress">
+      @for (name of steps; track name; let i = $index) {
+        <li [class.done]="i < step()" [class.current]="i === step()" [attr.aria-current]="i === step() ? 'step' : null">
+          <span class="bullet" aria-hidden="true">
+            @if (i < step()) {
+              <ui-icon name="check" [size]="14" />
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
+          <span class="step-name">{{ name }}<span class="visually-hidden">{{ i < step() ? ', done' : '' }}</span></span>
+        </li>
+      }
+    </ol>
+
+    <div class="layout">
+      <div class="main">
+        <section class="card card-pad" aria-labelledby="video-title">
+          <div class="card-title">
+            <h2 id="video-title">{{ file() ? 'Version ' + file()!.version : 'The video' }}</h2>
+            @if (d.files.length > 1) {
+              <div class="versions" role="group" aria-label="Version">
+                @for (f of d.files; track f.version) {
+                  <button type="button" [attr.aria-pressed]="file()?.version === f.version" (click)="shownVersion.set(f.version)">Version {{ f.version }}</button>
+                }
+              </div>
+            }
+          </div>
+
+          @if (file(); as f) {
+            <video class="player" controls playsinline preload="metadata" [src]="f.url"></video>
+            <p class="file small muted">
+              <span class="file-name">{{ f.originalName }}</span>
+              <span class="num">{{ formatBytes(f.sizeBytes) }} · uploaded {{ f.uploadedAt | date }}</span>
+              <a class="link" [href]="f.url + '?download=1'" [attr.download]="f.originalName"><ui-icon name="download" [size]="14" /> Download</a>
+            </p>
+          } @else {
+            <div class="placeholder pattern">
+              <ui-icon name="video" [size]="28" />
+              <p class="small muted">
+                {{ side() === 'creator' ? 'Your raw cut will show here once it is uploaded.' : d.creator.displayName + ' has not uploaded the video yet.' }}
+              </p>
+            </div>
+          }
+        </section>
+
+        <section class="card card-pad action" aria-labelledby="action-title" aria-live="polite">
+          @switch (d.stage) {
+            @case ('awaiting_upload') {
+              @if (side() === 'creator') {
+                <h2 id="action-title">Upload your video</h2>
+                <p class="small secondary">
+                  Send the cut as you would post it, before you post it. {{ d.campaign.advertiserName }} approves it or asks once for a change.
+                  If they do not answer within {{ d.autoApproveDays }} days, it is approved automatically.
+                  @if (d.deliverBy) {
+                    Please finish by {{ d.deliverBy | date }}.
+                  }
+                </p>
+              } @else {
+                <h2 id="action-title">Waiting for the video</h2>
+                <p class="small secondary">
+                  {{ d.creator.displayName }} uploads the raw cut first, so you can review it before it is posted.
+                  @if (d.deliverBy) {
+                    They have until {{ d.deliverBy | date }}.
+                  }
+                </p>
+              }
+            }
+            @case ('in_review') {
+              @if (side() === 'brand') {
+                <h2 id="action-title">Review version {{ d.version }}</h2>
+                <p class="small secondary">
+                  Approve it, and {{ d.creator.displayName }} posts it.
+                  @if (!d.revisionUsed) {
+                    Or ask for a change, once.
+                  }
+                  @if (d.autoApproveAt) {
+                    Without an answer by {{ d.autoApproveAt | date }} it is approved automatically.
+                  }
+                </p>
+                @if (asking()) {
+                  <label class="field">
+                    <span class="label">What should change?</span>
+                    <textarea class="textarea" maxlength="500" placeholder="Be specific: this is the one round of changes." [value]="revisionNote()" (input)="revisionNote.set($any($event.target).value)"></textarea>
+                    <span class="hint">You can ask for a revision once per video, because the rate was agreed for one video.</span>
+                  </label>
+                  <div class="buttons">
+                    <button class="btn" type="button" [disabled]="busy() || revisionNote().trim().length < revisionMin" (click)="askForRevision()">Send request</button>
+                    @if (revisionNote().trim().length < revisionMin) {
+                      <span class="small muted">Say what to change, in at least {{ revisionMin }} characters.</span>
+                    }
+                    <button class="btn btn-quiet" type="button" [disabled]="busy()" (click)="asking.set(false)">Cancel</button>
+                  </div>
+                } @else {
+                  <label class="field">
+                    <span class="label">A word for {{ d.creator.displayName }} (optional)</span>
+                    <input class="input" maxlength="500" [value]="approveNote()" (input)="approveNote.set($any($event.target).value)" />
+                  </label>
+                  <div class="buttons">
+                    <button class="btn" type="button" [disabled]="busy()" (click)="approve()"><ui-icon name="check" [size]="18" /> Approve</button>
+                    <button class="btn btn-quiet" type="button" [disabled]="busy() || d.revisionUsed" (click)="asking.set(true)">
+                      <ui-icon name="revise" [size]="18" /> Request a revision
+                    </button>
+                  </div>
+                  @if (d.revisionUsed) {
+                    <p class="small muted">
+                      The one revision for this video has been used. The rate was agreed for one video with one round of changes, so this
+                      version can only be approved.
+                    </p>
+                  }
+                }
+              } @else {
+                <h2 id="action-title">With {{ d.campaign.advertiserName }} for review</h2>
+                <p class="small secondary">
+                  Nothing to do for now. Do not post it yet: they approve it first{{ d.revisionUsed ? '' : ', or ask once for a change' }}.
+                  @if (d.autoApproveAt) {
+                    If they do not answer by {{ d.autoApproveAt | date }}, it is approved automatically.
+                  }
+                </p>
+              }
+            }
+            @case ('revision_requested') {
+              @if (side() === 'creator') {
+                <h2 id="action-title">Send version 2</h2>
+                <p class="small secondary">{{ d.campaign.advertiserName }} asked for a change. This is the only round: version 2 can only be approved.</p>
+                @if (request(); as text) {
+                  <blockquote class="request">{{ text }}</blockquote>
+                }
+              } @else {
+                <h2 id="action-title">Revision on its way</h2>
+                <p class="small secondary">{{ d.creator.displayName }} is working on version 2. You will be able to approve it here.</p>
+              }
+            }
+            @case ('approved') {
+              @if (side() === 'creator') {
+                <h2 id="action-title">Approved. Post it, then send the link</h2>
+                <p class="small secondary">Post the approved version on {{ platformLabel[d.campaign.platform] }}. The link completes the delivery and releases your payout.</p>
+                <form (submit)="submitLink($event)" novalidate>
+                  <label class="field">
+                    <span class="label">Link to your {{ platformLabel[d.campaign.platform] }} video</span>
+                    <input
+                      class="input"
+                      name="url"
+                      type="url"
+                      inputmode="url"
+                      autocomplete="off"
+                      [placeholder]="d.campaign.platform === 'tiktok' ? 'https://www.tiktok.com/@you/video/…' : 'https://www.instagram.com/reel/…'"
+                      [value]="link()"
+                      (input)="link.set($any($event.target).value); problem.set(null)"
+                    />
+                  </label>
+                  <div class="buttons">
+                    <button class="btn" type="submit" [disabled]="busy() || !link().trim()">{{ busy() ? 'Sending' : 'Submit link' }}</button>
+                  </div>
+                </form>
+              } @else {
+                <h2 id="action-title">Approved, waiting for the post</h2>
+                <p class="small secondary">{{ d.creator.displayName }} posts the video and sends the link. It will appear here.</p>
+              }
+            }
+            @default {
+              <h2 id="action-title">{{ side() === 'creator' ? 'Done. You earned ' : 'Posted. ' }}<span class="num">{{ side() === 'creator' ? (d.amountMinor | money: d.campaign.currency) : '' }}</span></h2>
+              <p class="small secondary">
+                The video is live and the delivery is complete.
+                @if (d.link; as posted) {
+                  <a class="link" [href]="posted.url" target="_blank" rel="noopener noreferrer">Open the posted video <ui-icon name="external" [size]="14" /></a>
+                }
+              </p>
+            }
+          }
+
+          @if (can().has('upload')) {
+            <div class="upload">
+              <label class="drop" [class.has-file]="chosen()">
+                <ui-icon name="upload" [size]="22" />
+                @if (chosen(); as f) {
+                  <span class="drop-text"><strong>{{ f.name }}</strong><span class="small muted num">{{ chosenSize() }}</span></span>
+                } @else {
+                  <span class="drop-text"><strong>Choose a video file</strong><span class="small muted">MP4, MOV or WebM, up to {{ limit() }}</span></span>
+                }
+                <input class="visually-hidden" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" [disabled]="busy()" (change)="pick($event)" />
+              </label>
+              @if (tooLarge()) {
+                <p class="small error-text" role="alert">This file is larger than {{ limit() }}. Export a smaller version.</p>
+              }
+              <label class="field">
+                <span class="label">A note for {{ d.campaign.advertiserName }} (optional)</span>
+                <input class="input" maxlength="500" [value]="uploadNote()" (input)="uploadNote.set($any($event.target).value)" />
+              </label>
+              @if (progress() !== null) {
+                <div class="progress" role="progressbar" aria-label="Upload" [attr.aria-valuenow]="(progress()! * 100).toFixed(0)" aria-valuemin="0" aria-valuemax="100">
+                  <span [style.width.%]="progress()! * 100"></span>
+                </div>
+              }
+              <div class="buttons">
+                <button class="btn" type="button" [disabled]="busy() || !chosen() || tooLarge()" (click)="upload()">
+                  @if (progress() !== null) {
+                    <ui-mark-loader [label]="'Uploading ' + (progress()! * 100).toFixed(0) + '%'" />
+                  } @else {
+                    {{ d.version === 0 ? 'Upload video' : 'Send version 2' }}
+                  }
+                </button>
+                @if (progress() !== null) {
+                  <button class="btn btn-quiet" type="button" (click)="cancel()">Cancel</button>
+                }
+              </div>
+              <p class="small muted">Demo: the file is stored as it is. It is not scanned for viruses and not converted.</p>
+            </div>
+          }
+
+          @if (problem(); as message) {
+            <p class="notice notice-error" role="alert">{{ message }}</p>
+          }
+
+          <p class="payout small" [class.released]="d.payout.status === 'released'">
+            <ui-icon name="coins" [size]="18" />
+            @if (d.payout.status === 'released') {
+              <span><strong class="num">{{ d.amountMinor | money: d.campaign.currency }}</strong> released {{ d.payout.releasedAt | date }}. Payments are simulated in this demo.</span>
+            } @else {
+              <span><strong class="num">{{ d.amountMinor | money: d.campaign.currency }}</strong> is held and released when the approved video is posted and its link is in.</span>
+            }
+          </p>
+        </section>
+      </div>
+
+      <aside class="side">
+        <section class="card card-pad" aria-labelledby="log-title">
+          <div class="card-title">
+            <h2 id="log-title">Workflow</h2>
+            <span class="small muted">{{ d.waitingFor === null ? 'Complete' : d.waitingFor === side() ? 'Your move' : 'Their move' }}</span>
+          </div>
+          <ui-delivery-log [delivery]="d" />
+
+          @if (can().has('note')) {
+            <form class="note" (submit)="addNote($event)" novalidate>
+              <label class="visually-hidden" for="delivery-note">Add a note to the log</label>
+              <input id="delivery-note" class="input" maxlength="500" placeholder="Add a short note to the log" [value]="note()" (input)="note.set($any($event.target).value)" />
+              <button class="btn btn-quiet btn-small" type="submit" [disabled]="busy() || !note().trim()">Add</button>
+            </form>
+          }
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <div aria-busy="true">
+      <div class="skeleton" style="height: 96px; margin-bottom: 20px"></div>
+      <div class="skeleton" style="height: 420px"></div>
+    </div>
+  }
+</div>

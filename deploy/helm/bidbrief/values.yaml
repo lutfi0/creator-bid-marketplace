@@ -1,0 +1,106 @@
+# Images. Build them with the Dockerfiles in deploy/docker and push them to your registry,
+# or load them into a local cluster (see the README).
+image:
+  server: bidbrief-server
+  worker: bidbrief-worker
+  web: bidbrief-web
+  paysim: bidbrief-paysim
+  tag: latest
+  pullPolicy: IfNotPresent
+
+server:
+  # One copy by default, because uploaded videos are on a volume of its own. For more, also set
+  # uploads.existingClaim; the chart refuses to render otherwise.
+  replicas: 1
+  # Platform fee for new campaigns, in basis points.
+  platformFeeBps: 1500
+  # Proxies in front of the server that add the visitor's address: 1 for the web server alone,
+  # 2 with an ingress in front of it. Used for the location of a payment.
+  trustedProxyHops: 1
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 256Mi }
+
+# Videos a creator uploads for review are files on a volume mounted into the server.
+uploads:
+  # Largest video accepted, in megabytes.
+  maxMb: 200
+  # Leave empty for a scratch volume per pod: fine for one replica or a demo, and gone when the
+  # pod is. For more than one replica, name a PersistentVolumeClaim that every pod can mount
+  # (ReadWriteMany), or move the files to object storage.
+  existingClaim: ""
+
+review:
+  # Days a brand has to review an uploaded video before the worker approves it for them.
+  autoApproveDays: 5
+
+# Brio, the assistant for brands.
+assistant:
+  # Name of a Secret with an ASSISTANT_API_KEY key. Empty: Brio runs without its language model,
+  # on a rule-based engine, and says so on its page.
+  apiKeySecret: ""
+  # Model id. Empty uses the server's default.
+  model: ""
+  # Requests a brand may make per calendar month.
+  monthlyRequests: 200
+
+reports:
+  # Days between the watchlist reports the worker writes for each brand.
+  intervalDays: 7
+
+web:
+  replicas: 2
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 64Mi }
+
+worker:
+  # Kubernetes cron runs at most once a minute, so a campaign closes within a minute of its deadline.
+  schedule: "* * * * *"
+  # A run that is still going when the next one is due is not doubled up.
+  concurrencyPolicy: Forbid
+  # A run that hangs is stopped after this many seconds. The next run picks up where it left off.
+  activeDeadlineSeconds: 120
+  # Pause the job without touching anything else: helm upgrade --reuse-values --set worker.suspend=true
+  suspend: false
+  resources:
+    requests: { cpu: 20m, memory: 96Mi }
+    limits: { memory: 192Mi }
+
+# The demo shortcuts on the checkout: "skip payment" and a simulated IP country. Turn off for
+# anything that is not a demo. There is no sign-in: anyone who can reach the app can act as anyone.
+demoAccess: true
+
+# Payments. The bundled provider is a simulation that charges no card (apps/paysim). In production
+# set bundled to false and give the server a real PaymentProvider; see packages/infra/src/payments.ts.
+payments:
+  bundled: true
+  apiKey: sk_test_bidbrief
+  webhookSecret: whsec_local_only
+  # Header your edge sets with the visitor's country (cf-ipcountry). Empty: none is trusted.
+  trustedGeoHeader: ""
+
+# Demo data on first start. Turn off for anything that is not a demo.
+seedDemoData: true
+
+# The marketplace database. Bundled for a quick start. In production use a managed Postgres
+# and set externalUrlSecret to a Secret that has a DATABASE_URL key.
+postgres:
+  bundled: true
+  image: pgvector/pgvector:pg17
+  storage: 1Gi
+  password: bidbrief
+  externalUrlSecret: ""
+
+# The Formance ledger. Bundled for a quick start. In production point `url` at your ledger.
+ledger:
+  bundled: true
+  image: ghcr.io/formancehq/ledger:v2.4.18
+  name: bidbrief
+  url: ""
+
+ingress:
+  enabled: false
+  className: ""
+  host: bidbrief.local
+  tls: []

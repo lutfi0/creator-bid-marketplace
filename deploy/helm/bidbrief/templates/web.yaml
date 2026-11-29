@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "bidbrief.name" . }}-web
+  labels: {{- include "bidbrief.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "bidbrief.selector" . | nindent 4 }}
+    app.kubernetes.io/component: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "bidbrief.name" . }}-web
+  labels: {{- include "bidbrief.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.web.replicas }}
+  selector:
+    matchLabels:
+      {{- include "bidbrief.selector" . | nindent 6 }}
+      app.kubernetes.io/component: web
+  template:
+    metadata:
+      labels:
+        {{- include "bidbrief.labels" . | nindent 8 }}
+        app.kubernetes.io/component: web
+    spec:
+      containers:
+        - name: web
+          image: "{{ .Values.image.web }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # nginx resolves this name itself and does not use search domains, so it is given in full.
+            - name: API_UPSTREAM
+              value: "{{ include "bidbrief.name" . }}-server.{{ .Release.Namespace }}.svc.cluster.local:3000"
+            - name: PAYSIM_UPSTREAM
+              value: "{{ include "bidbrief.name" . }}-paysim.{{ .Release.Namespace }}.svc.cluster.local:4242"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+          resources: {{- toYaml .Values.web.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
